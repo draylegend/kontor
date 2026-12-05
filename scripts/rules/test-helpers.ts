@@ -58,14 +58,15 @@ const createRepo = async (): Promise<Repo> => {
     dir,
     git,
     run: async (script, args = [], env = {}) => {
-      const proc = Bun.spawn(['bun', join(ROOT, script), ...args], {
-        cwd: dir,
-        env: { ...GIT_ENV, ...env },
-        stderr: 'pipe',
-        stdout: 'ignore',
-      });
-      const [code, stderr] = await Promise.all([proc.exited, new Response(proc.stderr).text()]);
-      return { code, stderr };
+      // Path built first: the commands rule splits a shell call at `(`, also inside `${...}`.
+      const path = join(ROOT, script);
+      // `nothrow`: a failing rule (exit code 1) is what many tests expect.
+      const result = await $`bun ${path} ${args}`
+        .cwd(dir)
+        .env({ ...GIT_ENV, ...env })
+        .nothrow()
+        .quiet();
+      return { code: result.exitCode, stderr: result.stderr.toString() };
     },
     stage: async files => {
       await Promise.all(

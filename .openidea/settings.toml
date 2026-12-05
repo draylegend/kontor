@@ -11,3 +11,7 @@ args = ["run", "--bun", "oxlint", "--lsp"]
 [languageServers.oxfmt]
 command = "bun"
 args = ["run", "--bun", "oxfmt", "--lsp"]
+
+# Lint fixes on save (oxlint's `source.fixAll.oxc`, e.g. sort-keys); off by default.
+[actionsOnSave]
+cleanup = true

@@ -4,6 +4,10 @@
 // Spreads and keys that are not static split the object into parts sorted on their own, like the
 // built-in. JS plugins are alpha (not covered by semver, oxlint `index.d.ts`); the types the plugin
 // API uses are not exported by oxlint, so the few fields read here are typed below.
+// Fix: sorts a part by moving each member's whole text; skipped when anything but a comma sits
+// between members (a comment would move to another key).
+
+type Range = readonly [number, number];
 
 interface Key {
   readonly name?: string;
@@ -14,6 +18,7 @@ interface Key {
 interface Member {
   readonly computed?: boolean;
   readonly key?: Key;
+  readonly range: Range;
   readonly type: string;
 }
 
@@ -22,8 +27,27 @@ interface ObjectNode {
   readonly properties: readonly Member[];
 }
 
+interface Fix {
+  readonly range: Range;
+  readonly text: string;
+}
+
+interface Fixer {
+  readonly replaceTextRange: (range: Range, text: string) => Fix;
+}
+
 interface Context {
-  readonly report: (diagnostic: { readonly message: string; readonly node: Member }) => void;
+  readonly report: (diagnostic: {
+    readonly fix: ((fixer: Fixer) => Fix) | undefined;
+    readonly message: string;
+    readonly node: Member;
+  }) => void;
+  readonly sourceCode: { readonly text: string };
+}
+
+interface Named {
+  readonly member: Member;
+  readonly rank: string;
 }
 
 const FIRST_IN_DECORATOR = 'selector';
@@ -63,25 +87,70 @@ const messageOf = (name: string, previous: string, decorator: boolean): string =
   return `Object keys should be sorted: ${order}`;
 };
 
+// Runs of members with static names; a member without one ends the run.
+const partsOf = (members: readonly Member[], decorator: boolean): readonly (readonly Named[])[] => {
+  const parts: Named[][] = [[]];
+  for (const member of members) {
+    const name = keyName(member);
+    if (name === '') {
+      parts.push([]);
+    } else {
+      parts.at(-1)?.push({ member, rank: rankOf(name, decorator) });
+    }
+  }
+  return parts;
+};
+
+// The part rewritten in sorted order, or '' when a separator holds more than a comma.
+const sortedText = (part: readonly Named[], text: string): string => {
+  const separators = part
+    .slice(1)
+    .map((item, index) => text.slice(part[index]?.member.range[1], item.member.range[0]));
+  if (separators.some(separator => separator.trim() !== ',')) {
+    return '';
+  }
+  // Code unit order, the same `<` the check uses (localeCompare would follow a locale).
+  const sorted = part.toSorted(
+    (left, right) => Number(left.rank > right.rank) - Number(left.rank < right.rank),
+  );
+  return sorted
+    .map((item, index) => `${text.slice(...item.member.range)}${separators[index] ?? ''}`)
+    .join('');
+};
+
+// Every report of a part carries the same fix (it sorts the whole part); oxlint applies one
+// and skips the overlapping rest.
+const fixOf = (part: readonly Named[], source: string): ((fixer: Fixer) => Fix) | undefined => {
+  const text = sortedText(part, source);
+  const first = part[0]?.member.range[0];
+  const last = part.at(-1)?.member.range[1];
+  if (text === '' || first === undefined || last === undefined) {
+    return undefined;
+  }
+  return fixer => fixer.replaceTextRange([first, last], text);
+};
+
+const checkPart = (context: Context, part: readonly Named[], decorator: boolean): void => {
+  const fix = fixOf(part, context.sourceCode.text);
+  for (const [index, item] of part.entries()) {
+    const previous = part[index - 1];
+    if (previous !== undefined && item.rank < previous.rank) {
+      const message = messageOf(item.rank.slice(1), previous.rank.slice(1), decorator);
+      context.report({ fix, message, node: item.member });
+    }
+  }
+};
+
 const rule = {
   create: (context: Context) => ({
     ObjectExpression: (node: ObjectNode) => {
       const decorator = isDecoratorArgument(node);
-      let previous = '';
-      for (const member of node.properties) {
-        const name = keyName(member);
-        if (
-          name !== '' &&
-          previous !== '' &&
-          rankOf(name, decorator) < rankOf(previous, decorator)
-        ) {
-          context.report({ message: messageOf(name, previous, decorator), node: member });
-        }
-        previous = name;
+      for (const part of partsOf(node.properties, decorator)) {
+        checkPart(context, part, decorator);
       }
     },
   }),
-  meta: { type: 'suggestion' },
+  meta: { fixable: 'code', type: 'suggestion' },
 };
 
 const plugin = { meta: { name: 'local' }, rules: { 'sort-keys': rule } };

@@ -19,6 +19,11 @@ export default {
   rules: {
     // A comment line that continues the previous one goes on lowercase, as in normal prose.
     'eslint/capitalized-comments': ['error', 'always', { ignoreConsecutiveComments: true }],
+    // Angular decorators are capitalized calls by design; other capitalized calls still need `new`.
+    'eslint/new-cap': [
+      'error',
+      { capIsNewExceptionPattern: '^(Component|Directive|Injectable|Pipe|Service)$' },
+    ],
     // 0/1/-1 are not "magic" (empty checks, exit codes, last item).
     'eslint/no-magic-numbers': ['error', { ignore: [-1, 0, 1] }],
     // Conflicts with sort-vars when declarations depend on each other.
@@ -28,6 +33,8 @@ export default {
     // No-named-export and prefer-default-export contradict each other; named exports keep imports consistent.
     'import/no-named-export': 'off',
     'import/prefer-default-export': 'off',
+    // Angular classes such as a component with only a template are empty by design.
+    'typescript/no-extraneous-class': ['error', { allowWithDecorator: true }],
     // TypeScript already has the types; repeating them in JSDoc breaks DRY.
     'jsdoc/require-param-type': 'off',
     'jsdoc/require-returns-type': 'off',

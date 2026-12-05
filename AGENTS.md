@@ -8,6 +8,10 @@ Read [README.md](README.md) first.
 - tsrs (type check, Rust port of TS 7), oxlint (type-aware via tsrs), oxfmt. Prefer the fastest tool.
 - tsrs is beta, chosen for speed; Angular's build plugin (vite-plugin-ngp) supports tsrs for type checking.
 - moon runs all tasks (`moon.jsonc` per project; the repo root is project `workspace`); `package.json` scripts are only entry points (`bun run verify`, `bun run fmt`). Tasks call tool bins as `bun run <bin>`: without its JS toolchain, moon puts no `node_modules/.bin` on PATH. Telemetry off.
+- Angular (Signals, zoneless, OnPush) in `apps/desktop`, built by Vite with vite-plugin-ngp on Bun (`bun run --bun vite`); client-side rendered. `@angular/localize` is a dev dependency only for the plugin's types (remove after push-based/vite-plugin-ngp#176); UI texts will switch language on the fly, so Angular build-time i18n is not used.
+- All dependencies with exact versions in the root `package.json` only: one list, updated in one place; no Bun workspaces and no `package.json` inside `apps/` (simplicity first).
+- Generated folders only in the repo root: one `node_modules` (`linker = "hoisted"` in `bunfig.toml`), build output in `dist/` mirroring the source path (`dist/apps/<app>`), caches in `node_modules/.vite/apps/<app>` and `.moon/cache`; nothing generated inside `apps/`.
+- One type checker everywhere: tsrs (TypeScript 7), also inside vite-plugin-ngp (`typeChecker: 'tsrs'`). `typescript` 6.0 is installed only because the Angular compiler requires it.
 - Add stack parts and their rules only when they enter the code.
 
 ## Rules
@@ -33,11 +37,11 @@ Read [README.md](README.md) first.
 - Max strictness/security in every config, latest options of current versions.
 - Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools); moon configs are JSONC with `$schema` (moon has no TypeScript config; Pkl needs an extra binary), schemas created by `moon sync` in `prepare`.
 - When unsure: check real docs/source, compare options, propose the best.
-- New deps: ask first; release-age gate in `bunfig.toml`.
+- New deps: ask first, then the latest version; the release-age gate in `bunfig.toml` applies, and the owner may lift it for one install (`bun add --minimum-release-age=0`).
 - No exception lists: derive from a source of truth (e.g. `package.json`) so rules scale.
 - Zero dev setup beyond `bun i`; never require or change global/user git config (some devs use `includeIf`).
 - Hooks run `bun run verify` on commit (only projects with staged changes) and push (all); run it yourself before a handoff without a commit. Never `--no-verify`.
-- TypeScript config: root `tsconfig.json` holds the options shared by all parts (strictness) and type-checks every `.ts` in the repo, so new files are never skipped. A part with its own environment (e.g. Angular app: DOM types; Worker: Workers types) adds a `tsconfig.json` in its folder that extends the root and sets only its own `types`/`include`.
+- TypeScript config: root `tsconfig.json` holds the options shared by all parts (strictness) and type-checks every `.ts` outside `apps/`, so new files are never skipped. Each app has its own environment (e.g. Angular app: DOM types; Worker: Workers types): a `tsconfig.json` in its folder that extends the root and sets only its own `lib`/`types`/`include`, checked by the app's moon task `check`.
 - Cross-platform (Windows, macOS, Linux): scripts and hooks in Bun (TS + Bun shell), no sh-only tools.
 - Git hooks: `.githooks/<hook>` (no extension, Git needs it) imports `hooks.ts`, which runs that hook. `bun i` runs `prepare`, which sets repo-local `core.hooksPath` and runs `moon sync`. Git is required: no `.git`, no install (`prepare` fails). No hook manager such as moon `vcs.hooks`: those generate bash/PowerShell scripts that are not type-checked and are wired only after their own run.
 - Editor: OpenIDEA runs the project oxlint (`.openidea/settings.toml`); restart its oxlint server after changing `oxlint.config.ts` (no config reload).

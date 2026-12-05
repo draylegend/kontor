@@ -1,0 +1,10 @@
+{
+  "$schema": "../../.moon/cache/schemas/project.json",
+  "tasks": {
+    "check": { "command": "bun run tsrs -p tsconfig.json" },
+    // `--bun`: vite and its plugins run on Bun, never Node.
+    "dev": { "command": "bun run --bun vite", "preset": "server" },
+    "build": { "command": "bun run --bun vite build", "outputs": ["/dist/apps/desktop"] },
+    "verify": { "deps": ["check", "build"] },
+  },
+}

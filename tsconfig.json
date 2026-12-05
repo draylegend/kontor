@@ -1,5 +1,7 @@
 {
   "include": ["**/*.ts"],
+  // Each app has its own tsconfig (its environment) and check task.
+  "exclude": ["apps/**", "node_modules"],
   "compilerOptions": {
     // No DOM here: shared code must not depend on a browser.
     "lib": ["ESNext"],

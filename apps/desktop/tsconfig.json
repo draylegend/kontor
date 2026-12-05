@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "include": ["**/*.ts"],
+  // The root excludes `apps/**`; an app checks its own files.
+  "exclude": [],
+  "compilerOptions": {
+    // Runs in a browser window: DOM types.
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": []
+  }
+}

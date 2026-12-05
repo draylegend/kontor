@@ -7,8 +7,18 @@ import { join } from 'node:path';
 
 import { $ } from 'bun';
 
-// Isolated from the developer's git config (AGENTS.md: never require or change it).
-const GIT_ENV = { GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: '1' };
+// Isolated from the developer's git config (AGENTS.md: never require or change it) and from the
+// repo whose hook runs the tests: Git exports GIT_INDEX_FILE, GIT_DIR etc. to hooks, and passing them
+// on made the temp repo's `git add` overwrite the committing repo's index.
+const GIT_ENV = {
+  ...Object.fromEntries(
+    Object.entries(Bun.env).filter(
+      ([name]: readonly [string, unknown]) => !name.startsWith('GIT_'),
+    ),
+  ),
+  GIT_CONFIG_GLOBAL: devNull,
+  GIT_CONFIG_NOSYSTEM: '1',
+};
 // Scripts are given relative to the project root, two levels above this file.
 const ROOT = join(import.meta.dir, '..', '..');
 // Decimal: oxfmt lowercases hex digits, oxlint (number-literal-case) wants them uppercase.
@@ -40,10 +50,7 @@ interface Repo extends AsyncDisposable {
 const createRepo = async (): Promise<Repo> => {
   const dir = await mkdtemp(join(tmpdir(), 'rules-'));
   const git = async (...args: readonly string[]): Promise<void> => {
-    await $`git ${args}`
-      .cwd(dir)
-      .env({ ...Bun.env, ...GIT_ENV })
-      .quiet();
+    await $`git ${args}`.cwd(dir).env(GIT_ENV).quiet();
   };
   await git('init', '-q');
   return {
@@ -53,7 +60,7 @@ const createRepo = async (): Promise<Repo> => {
     run: async (script, args = [], env = {}) => {
       const proc = Bun.spawn(['bun', join(ROOT, script), ...args], {
         cwd: dir,
-        env: { ...Bun.env, ...GIT_ENV, ...env },
+        env: { ...GIT_ENV, ...env },
         stderr: 'pipe',
         stdout: 'ignore',
       });

@@ -14,6 +14,11 @@
     // Needs fresh advisories from the network on every run.
     "audit": { "command": "bun audit", "options": { "cache": false } },
     // Everything a commit or push must pass; deps run in parallel.
-    "verify": { "deps": ["check", "lint", "fmt-check", "commands", "ascii", "audit", "test"] },
+    // Inputs: `--affected` (pre-commit) checks only the targeted task's own inputs, never its deps'
+    // (moon 2.6.6 `AffectedTracker::is_task_affected`); without inputs `verify` is never affected.
+    "verify": {
+      "deps": ["check", "lint", "fmt-check", "commands", "ascii", "audit", "test"],
+      "inputs": ["**/*"],
+    },
   },
 }

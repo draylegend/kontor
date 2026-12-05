@@ -33,10 +33,10 @@ export default {
     // No-named-export and prefer-default-export contradict each other; named exports keep imports consistent.
     'import/no-named-export': 'off',
     'import/prefer-default-export': 'off',
-    // Angular classes such as a component with only a template are empty by design.
-    'typescript/no-extraneous-class': ['error', { allowWithDecorator: true }],
     // TypeScript already has the types; repeating them in JSDoc breaks DRY.
     'jsdoc/require-param-type': 'off',
     'jsdoc/require-returns-type': 'off',
+    // Angular classes such as a component with only a template are empty by design.
+    'typescript/no-extraneous-class': ['error', { allowWithDecorator: true }],
   },
 } satisfies OxlintConfig;

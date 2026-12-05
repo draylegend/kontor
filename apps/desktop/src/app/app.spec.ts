@@ -45,21 +45,3 @@ test('renders the page as the main landmark', async () => {
   const root = await render('/leads');
   expect(root.querySelector('main[feature]')?.textContent.trim()).toBe('Leads');
 });
-
-const press = (key: string): void => {
-  document.activeElement?.dispatchEvent(
-    new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key }),
-  );
-};
-
-test('arrow keys wrap around the section list', async () => {
-  const root = await render('/leads');
-  const links = root.querySelectorAll<HTMLElement>('nav a');
-  const first = links.item(0);
-  const last = links.item(links.length - 1);
-  last.focus();
-  press('ArrowDown');
-  expect(root.ownerDocument.activeElement).toBe(first);
-  press('ArrowUp');
-  expect(root.ownerDocument.activeElement).toBe(last);
-});

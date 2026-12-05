@@ -1,6 +1,8 @@
 import { ngp } from '@push-based/vite-plugin-ngp';
 import type { ViteUserConfig } from 'vitest/config';
 
+import { DEV_SERVER_PORT } from './main/dev-server.ts';
+
 export default {
   // Relative asset URLs: Electrobun serves the build from `views://mainview/`, not from `/`.
   base: './',
@@ -9,6 +11,8 @@ export default {
   cacheDir: '../../node_modules/.vite/apps/desktop',
   // One type checker for the whole repo: tsrs (TypeScript 7), as in the root `check` task.
   plugins: [ngp({ typeChecker: 'tsrs' })],
+  // The port the main process loads in development (reason: main/dev-server.ts).
+  server: { port: DEV_SERVER_PORT, strictPort: true },
   // One config for app and tests: Vitest reads this file when there is no vitest.config.
   test: {
     // Happy-dom: the app runs only in a browser window (no SSR), so a DOM stand-in fits; the

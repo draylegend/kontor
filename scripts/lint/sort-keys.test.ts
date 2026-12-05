@@ -52,7 +52,10 @@ let dir = '';
 let found: readonly Diagnostic[] = [];
 
 // Lints the folder with only this rule on and returns its problems.
-const lintWithRule = async (folder: string): Promise<readonly Diagnostic[]> => {
+const lintWithRule = async (
+  folder: string,
+  flags: readonly string[] = [],
+): Promise<readonly Diagnostic[]> => {
   const config = join(folder, 'oxlint.json');
   const plugin = join(import.meta.dir, 'sort-keys.ts');
   await Bun.write(
@@ -60,7 +63,7 @@ const lintWithRule = async (folder: string): Promise<readonly Diagnostic[]> => {
     JSON.stringify({ jsPlugins: [plugin], rules: { 'local/sort-keys': 'error' } }),
   );
   // `nothrow`: oxlint exits with 1 when it finds problems, which the invalid cases expect.
-  const output: unknown = await $`bun run oxlint -c ${config} --format json ${folder}`
+  const output: unknown = await $`bun run oxlint -c ${config} --format json ${flags} ${folder}`
     .nothrow()
     .quiet()
     .json();
@@ -80,6 +83,30 @@ beforeAll(async () => {
 });
 
 afterAll(() => rm(dir, { force: true, recursive: true }));
+
+// Case name to [code, code after `oxlint --fix`].
+const FIX_CASES: Readonly<Record<string, readonly [string, string]>> = {
+  'comment between keys stays': [object('b: 1, /* c */ a: 2'), object('b: 1, /* c */ a: 2')],
+  'decorator gets selector first': [
+    decorated("imports: [], template: '', selector: 'x'"),
+    decorated("selector: 'x', imports: [], template: ''"),
+  ],
+  'parts around a spread sorted on their own': [
+    object('c: 1, b: 2, ...r, z: 3, a: 4'),
+    object('b: 2, c: 1, ...r, a: 4, z: 3'),
+  ],
+};
+
+test.each(Object.entries(FIX_CASES))('fix: %s', async (_name, [code, expected]) => {
+  await using folder = await mkdtemp(join(tmpdir(), 'sort-keys-fix-')).then(path => ({
+    [Symbol.asyncDispose]: () => rm(path, { force: true, recursive: true }),
+    path,
+  }));
+  const file = join(folder.path, 'a.ts');
+  await Bun.write(file, code);
+  await lintWithRule(folder.path, ['--fix']);
+  expect(await Bun.file(file).text()).toBe(expected);
+});
 
 test.each(
   Object.entries(CASES).map(

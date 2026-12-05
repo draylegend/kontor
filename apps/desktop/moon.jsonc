@@ -37,6 +37,14 @@
       "options": { "runFromWorkspaceRoot": true },
       "preset": "server",
     },
+    // The window on the Vite dev server: UI changes show at once (main/index.ts). Main process
+    // changes need a restart.
+    "hmr": {
+      "command": "bun run electrobun dev",
+      "deps": ["dev", "prepare"],
+      "options": { "runFromWorkspaceRoot": true },
+      "preset": "server",
+    },
     // `--bun` as for vite; `run`: once, no watch mode.
     "test": { "command": "bun run --bun vitest run", "inputs": ["@group(sources)"] },
     // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).

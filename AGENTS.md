@@ -16,10 +16,15 @@ Read [README.md](README.md) first.
 - Every applied decision is recorded in the repo with its reason (here, or a comment next to the code).
 - Git object format SHA-256 (`git init --object-format=sha256`), also on GitHub: security first; SHA-1 is broken for collisions. Fixed at repo creation, cannot be changed later.
 - Only one long-lived branch, `dev` (no `main`); feature branches are short; releases are tags (roll back by tag).
-- Flow: GitHub issue (title: a plain lowercase name, no type prefix) -> branch created from the issue on GitHub -> check it out locally -> small PR into `dev`.
-- GitHub `dev` is protected: changes only via PR, admins too; no approval needed (one dev, a PR author cannot approve their own); stale approvals dismissed; conversations resolved; linear history; no force-push or deletion.
-- Squash merge only, branch deleted after merge: one PR is one commit in `dev`. The commit title is the PR title, so a PR title follows Conventional Commits (the commit-msg hook does not run on GitHub).
-- GitHub secret scanning and push protection on; non-provider patterns and validity checks are not available on the current plan.
+- Flow: GitHub issue (title: the lowercase commit description, no type/scope prefix) -> branch created from the issue on GitHub -> check it out locally -> small PR into `dev`.
+- Issue attributes, named as in Conventional Commits: issue type = commit type (the GitHub issue types mirror `TYPES` in `scripts/rules/commit-msg.ts`; account-wide), label = scope (created when a new scope appears, never in advance), issue title = description; so the PR title (= commit title) is `type(scope): description`. Issue and PR get an assignee.
+- GitHub rulesets (Settings, Rules; nobody bypasses, admins included):
+  - `dev`: changes only via PR; no approval needed (one dev, a PR author cannot approve their own); stale approvals dismissed; conversations resolved; signed commits (GitHub signs squash merges); linear history; no force-push or deletion.
+  - tags (releases): signed (`git tag -s`), never deleted or moved, so a rollback by tag stays reliable.
+- Squash merge only, branch deleted after merge: one PR is one commit in `dev`. The PR title becomes the commit title, so it follows Conventional Commits (the commit-msg hook does not run on GitHub). The Update branch button is on.
+- GitHub Actions: only GitHub-owned actions, pinned to a full commit SHA (a tag can be moved); the workflow token is read-only and cannot approve PRs.
+- GitHub security: secret scanning, push protection, Dependabot alerts and security updates, private vulnerability reporting on; non-provider patterns and validity checks are not available on the current plan.
+- GitHub wiki and projects off: docs and plans live in the repo (one place per fact). Description and homepage come from `package.json`.
 - One focus per branch: the working tree holds only that change, so all of it can be committed; the smaller the scope, the easier the PR review. Enforced: pre-commit rejects unstaged or untracked files and path commits (`git commit <path>`).
 - Conventional Commits, checked by `scripts/rules/commit-msg.ts`.
 - Local first; CI/CD later.

@@ -35,3 +35,7 @@ service-account*.json
 
 # Build output of all apps (dist/<app>)
 dist
+
+# Electrobun (Hutch) writes these next to electrobun.config.ts; it has no option to move them (AGENTS.md, Stack)
+.hutch
+.cottontail-tmp

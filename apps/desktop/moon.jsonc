@@ -7,7 +7,21 @@
     // changes no app file but can break the app). A leading `/` means the workspace root.
     "sources": ["**/*", "/tsconfig.json", "/bun.lock"],
   },
+  // Electrobun runs through Hutch, which downloads itself, its Bun and the Electrobun SDK. They go to
+  // HUTCH_HOME (default ~/.hutch), here a cache in the root node_modules: nothing in the user home.
+  "env": { "HUTCH_HOME": "$workspaceRoot/node_modules/.cache/hutch" },
   "tasks": {
+    // From the workspace root: electrobun.config.ts lives there (reason: AGENTS.md, Stack).
+    "prepare": {
+      "command": "bun run electrobun prepare",
+      "inputs": ["/electrobun.config.ts", "/bun.lock"],
+      "options": { "runFromWorkspaceRoot": true },
+    },
+    "check-main": {
+      "command": "bun run tsrs -p main/tsconfig.json",
+      "deps": ["prepare"],
+      "inputs": ["@group(sources)"],
+    },
     "check": { "command": "bun run tsrs -p tsconfig.json", "inputs": ["@group(sources)"] },
     // `--bun`: vite and its plugins run on Bun, never Node.
     "dev": { "command": "bun run --bun vite", "preset": "server" },
@@ -16,9 +30,16 @@
       "inputs": ["@group(sources)"],
       "outputs": ["/dist/apps/desktop"],
     },
+    // The Angular build in an Electrobun window.
+    "start": {
+      "command": "bun run electrobun dev",
+      "deps": ["build", "prepare"],
+      "options": { "runFromWorkspaceRoot": true },
+      "preset": "server",
+    },
     // `--bun` as for vite; `run`: once, no watch mode.
     "test": { "command": "bun run --bun vitest run", "inputs": ["@group(sources)"] },
     // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).
-    "verify": { "deps": ["check", "build", "test"], "inputs": ["@group(sources)"] },
+    "verify": { "deps": ["check", "check-main", "build", "test"], "inputs": ["@group(sources)"] },
   },
 }

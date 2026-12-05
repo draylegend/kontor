@@ -1,8 +1,9 @@
 {
   "extends": "../../tsconfig.json",
   "include": ["**/*.ts"],
-  // The root excludes `apps/**`; an app checks its own files.
-  "exclude": [],
+  // The root excludes `apps/**`; an app checks its own files. `main/`: Electrobun's main process,
+  // another environment (Bun, no DOM) with its own tsconfig.
+  "exclude": ["main"],
   "compilerOptions": {
     // Runs in a browser window: DOM types.
     "lib": ["ESNext", "DOM", "DOM.Iterable"],

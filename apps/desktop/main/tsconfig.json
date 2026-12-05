@@ -1,0 +1,19 @@
+{
+  "extends": "../../../tsconfig.json",
+  "include": ["**/*.ts"],
+  "exclude": [],
+  "compilerOptions": {
+    // Runs in Electrobun's Bun main process: Bun types, no DOM.
+    "types": ["bun"],
+    // Not for this code: the SDK sources join this program, and one SDK function lacks a return on
+    // one path (`.hutch/devkit/api/sdks/main/proc/native.ts`, Electrobun 2.0.8).
+    "noImplicitReturns": false,
+    // Electrobun SDK: it comes from Hutch (`.hutch/devkit`, made by moon task desktop:prepare), not
+    // node_modules. Not `extends` of `.hutch/devkit/tsconfig.json`: it uses `baseUrl`, removed in
+    // TypeScript 7. Same mapping as there, as patterns.
+    "paths": {
+      "electrobun/main": ["../../../.hutch/devkit/api/sdks/main/index.ts"],
+      "electrobun/main/*": ["../../../.hutch/devkit/api/sdks/main/entries/*.ts"]
+    }
+  }
+}

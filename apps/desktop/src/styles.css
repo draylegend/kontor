@@ -1,2 +1,8 @@
 /* ui-sdk components are unstyled; its default look is the starting point. */
 @import '@ui-sdk/core/web.css';
+
+/* Every page: a page component is its own <main> (AGENTS.md). */
+main[feature] {
+  overflow: auto;
+  padding: 1.5rem;
+}

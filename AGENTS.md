@@ -12,7 +12,7 @@ Read [README.md](README.md) first.
 ## Rules
 
 - English only, everywhere: files, names, comments, commits. Enforced: `bun run rules` (non-ASCII fails).
-- No guesses: verify every claim by running it or reading the source before stating or relying on it.
+- No guesses: verify every claim (code, tools, external services such as GitHub) by running it or reading the source before stating or relying on it, and state how it was verified (command, its output, doc link); a claim not checked is marked as unverified.
 - Every applied decision is recorded in the repo with its reason (here, or a comment next to the code).
 - Git object format SHA-256 (`git init --object-format=sha256`), also on GitHub: security first; SHA-1 is broken for collisions. Fixed at repo creation, cannot be changed later.
 - Only one long-lived branch, `dev` (no `main`); feature branches are short; releases are tags (roll back by tag).

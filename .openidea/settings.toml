@@ -6,3 +6,8 @@ runOnSave = true
 [languageServers.oxlint]
 command = "bun"
 args = ["run", "--bun", "oxlint", "--lsp"]
+
+# Same for oxfmt: its bin starts with `#!/usr/bin/env node`, so started directly it needs Node.
+[languageServers.oxfmt]
+command = "bun"
+args = ["run", "--bun", "oxfmt", "--lsp"]

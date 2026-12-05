@@ -16,7 +16,10 @@ Read [README.md](README.md) first.
 - Every applied decision is recorded in the repo with its reason (here, or a comment next to the code).
 - Git object format SHA-256 (`git init --object-format=sha256`), also on GitHub: security first; SHA-1 is broken for collisions. Fixed at repo creation, cannot be changed later.
 - Only one long-lived branch, `dev` (no `main`); feature branches are short; releases are tags (roll back by tag).
-- Flow: GitHub issue (title in lowercase, like commit subjects) -> branch created from the issue on GitHub -> check it out locally -> small PR into `dev`.
+- Flow: GitHub issue (title: a plain lowercase name, no type prefix) -> branch created from the issue on GitHub -> check it out locally -> small PR into `dev`.
+- GitHub `dev` is protected: changes only via PR, admins too; no approval needed (one dev, a PR author cannot approve their own); stale approvals dismissed; conversations resolved; linear history; no force-push or deletion.
+- Squash merge only, branch deleted after merge: one PR is one commit in `dev`. The commit title is the PR title, so a PR title follows Conventional Commits (the commit-msg hook does not run on GitHub).
+- GitHub secret scanning and push protection on; non-provider patterns and validity checks are not available on the current plan.
 - One focus per branch: the working tree holds only that change, so all of it can be committed; the smaller the scope, the easier the PR review. Enforced: pre-commit rejects unstaged or untracked files and path commits (`git commit <path>`).
 - Conventional Commits, checked by `scripts/rules/commit-msg.ts`.
 - Local first; CI/CD later.

@@ -23,12 +23,12 @@ Read [README.md](README.md) first.
   - `dev`: changes only via PR; no approval needed (one dev, a PR author cannot approve their own); stale approvals dismissed; conversations resolved; signed commits (GitHub signs squash merges); linear history; no force-push or deletion.
   - tags (releases): signed (`git tag -s`), never deleted or moved, so a rollback by tag stays reliable.
 - Squash merge only, branch deleted after merge: one PR is one commit in `dev`. The PR title becomes the commit title, so it follows Conventional Commits (the commit-msg hook does not run on GitHub). The Update branch button is on.
-- GitHub Actions: only GitHub-owned actions, pinned to a full commit SHA (a tag can be moved); the workflow token is read-only and cannot approve PRs.
+- GitHub Actions: only GitHub-owned actions plus `oven-sh/setup-bun` (from the Bun authors, already trusted for the runtime), each pinned to a full commit SHA (a tag can be moved) and allowed in the repo settings by that SHA; the workflow token is read-only and cannot approve PRs.
 - GitHub security: secret scanning, push protection, Dependabot alerts and security updates, private vulnerability reporting on; non-provider patterns and validity checks are not available on the current plan.
 - GitHub wiki and projects off: docs and plans live in the repo (one place per fact). Description and homepage come from `package.json`.
 - One focus per branch: the working tree holds only that change, so all of it can be committed; the smaller the scope, the easier the PR review. Enforced: pre-commit rejects unstaged or untracked files and path commits (`git commit <path>`).
 - Conventional Commits, checked by `scripts/rules/commit-msg.ts`.
-- Local first; CI/CD later.
+- Local first, CI second: `.github/workflows/ci.yml` runs the same `verify` and checks the PR title on every PR into `dev` (required check); CD later.
 - Keep docs short, factual, in the owner's voice.
 - Max strictness/security in every config, latest options of current versions.
 - Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools); moon configs are JSONC with `$schema` (moon has no TypeScript config; Pkl needs an extra binary), schemas created by `moon sync` in `prepare`.
@@ -49,7 +49,7 @@ Read [README.md](README.md) first.
 
 ## Security
 
-- Shift left: every stage checks: editor (oxfmt on save), git hooks (`.githooks/hooks.ts`), later CI. Add a tool when its stage arrives.
+- Shift left: every stage checks: editor (oxfmt on save), git hooks (`.githooks/hooks.ts`), CI (`.github/workflows/ci.yml`). Add a tool when its stage arrives.
 - Secrets only via 1Password (`op`), never in repo; `.env` only as last resort.
 - Only `bun i` and `bun run`; never `bun x` (= `bunx`), npm, npx, pnpm, yarn: they fetch packages outside `bun.lock`. Enforced: `preinstall`, moon task `commands` (package.json scripts, moon tasks and Bun shell calls may run only bun, git or direct-dependency bins).
 - `bun.lock` committed; dependency lifecycle scripts blocked: `trustedDependencies: []` also disables Bun's default allowlist; add a package only after review.

@@ -2,6 +2,8 @@ import { ngp } from '@push-based/vite-plugin-ngp';
 import type { ViteUserConfig } from 'vitest/config';
 
 export default {
+  // Relative asset URLs: Electrobun serves the build from `views://mainview/`, not from `/`.
+  base: './',
   // Generated folders live in the repo root, never inside an app.
   build: { emptyOutDir: true, outDir: '../../dist/apps/desktop' },
   cacheDir: '../../node_modules/.vite/apps/desktop',

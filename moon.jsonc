@@ -6,12 +6,14 @@
     "lint": { "command": "bun run oxlint", "inputs": ["**/*"] },
     "fmt": { "command": "bun run oxfmt", "options": { "cache": false } },
     "fmt-check": { "command": "bun run oxfmt --check", "inputs": ["**/*"] },
+    // Only `scripts/`: apps have their own test runner (`./` makes it a path, not a name filter).
+    "test": { "command": "bun test ./scripts", "inputs": ["**/*"] },
     // Rules read git state (tracked files), so a cached result could be stale.
     "commands": { "command": "bun scripts/rules/commands.ts", "options": { "cache": false } },
     "ascii": { "command": "bun scripts/rules/ascii.ts", "options": { "cache": false } },
     // Needs fresh advisories from the network on every run.
     "audit": { "command": "bun audit", "options": { "cache": false } },
     // Everything a commit or push must pass; deps run in parallel.
-    "verify": { "deps": ["check", "lint", "fmt-check", "commands", "ascii", "audit"] },
+    "verify": { "deps": ["check", "lint", "fmt-check", "commands", "ascii", "audit", "test"] },
   },
 }

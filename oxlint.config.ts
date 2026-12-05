@@ -32,6 +32,8 @@ export default {
     'eslint/sort-imports': 'off',
     // No-named-export and prefer-default-export contradict each other; named exports keep imports consistent.
     'import/no-named-export': 'off',
+    // Bun implements Node built-ins natively; browser code cannot import them anyway (an app's tsconfig has no Node types).
+    'import/no-nodejs-modules': 'off',
     'import/prefer-default-export': 'off',
     // TypeScript already has the types; repeating them in JSDoc breaks DRY.
     'jsdoc/require-param-type': 'off',

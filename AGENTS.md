@@ -12,6 +12,7 @@ Read [README.md](README.md) first.
 - All dependencies with exact versions in the root `package.json` only: one list, updated in one place; no Bun workspaces and no `package.json` inside `apps/` (simplicity first).
 - Generated folders only in the repo root: one `node_modules` (`linker = "hoisted"` in `bunfig.toml`), build output in `dist/` mirroring the source path (`dist/apps/<app>`), caches in `node_modules/.vite/apps/<app>` and `.moon/cache`; nothing generated inside `apps/`.
 - One type checker everywhere: tsrs (TypeScript 7), also inside vite-plugin-ngp (`typeChecker: 'tsrs'`). `typescript` 6.0 is installed only because the Angular compiler requires it.
+- Tests: built-in `bun test` for `scripts/` (moon task `test`, in `verify`); `*.test.ts` next to the code. A rule script is tested as a process in a temporary git repo (`scripts/rules/test-helpers.ts`), the way Git and moon run it.
 - Add stack parts and their rules only when they enter the code.
 
 ## Rules

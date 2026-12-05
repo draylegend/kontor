@@ -43,6 +43,7 @@ Read [README.md](README.md) first.
 - Keep docs short, factual, in the owner's voice.
 - Max strictness/security in every config, latest options of current versions.
 - Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools); moon configs are JSONC with `$schema` (moon has no TypeScript config; Pkl needs an extra binary), schemas created by `moon sync` in `prepare`.
+- Before a feature: Elephant-Goldfish review (https://github.com/google/elephant-goldfish-model).
 - When unsure: check real docs/source, compare options, propose the best.
 - New deps: ask first, then the latest version; the release-age gate in `bunfig.toml` applies, and the owner may lift it for one install (`bun add --minimum-release-age=0`).
 - No exception lists: derive from a source of truth (e.g. `package.json`) so rules scale.

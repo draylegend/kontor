@@ -1,0 +1,37 @@
+{
+  "name": "kontor",
+  "private": true,
+  "description": "Desktop freelance hub: leads, mail, contacts, tasks, content, payments.",
+  "homepage": "https://kontor.draylegend.dev",
+  "bugs": {
+    "url": "https://github.com/draylegend/kontor/issues"
+  },
+  "author": {
+    "name": "Vladimir Drayling",
+    "url": "https://draylegend.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/draylegend/kontor.git"
+  },
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "check": "tsrs",
+    "prepare": "git config core.hooksPath .githooks",
+    "verify": "bun run check && bun run lint && bun run fmt:check && bun run rules && bun run audit",
+    "audit": "bun audit",
+    "preinstall": "bun scripts/preinstall.ts",
+    "rules": "bun scripts/rules/commands.ts && bun scripts/rules/ascii.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "tsrs": "7.1.0-beta.tsrs9"
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": []
+}

@@ -1,0 +1,47 @@
+# Kontor
+
+Read [README.md](README.md) first.
+
+## Stack
+
+- TypeScript, Bun. No Node.js: everything runs on Bun.
+- tsrs (type check, Rust port of TS 7), oxlint (type-aware via tsrs), oxfmt. Prefer the fastest tool.
+- tsrs is beta, chosen for speed; Angular's build plugin (vite-plugin-ngp) supports tsrs for type checking.
+- Add stack parts and their rules only when they enter the code.
+
+## Rules
+
+- English only, everywhere: files, names, comments, commits. Enforced: `bun run rules` (non-ASCII fails).
+- No guesses: verify every claim by running it or reading the source before stating or relying on it.
+- Every applied decision is recorded in the repo with its reason (here, or a comment next to the code).
+- Git object format SHA-256 (`git init --object-format=sha256`), also on GitHub: security first; SHA-1 is broken for collisions. Fixed at repo creation, cannot be changed later.
+- Only one long-lived branch, `dev` (no `main`); feature branches are short; releases are tags (roll back by tag).
+- Flow: GitHub issue (title in lowercase, like commit subjects) -> branch created from the issue on GitHub -> check it out locally -> small PR into `dev`.
+- One focus per branch: the working tree holds only that change, so all of it can be committed; the smaller the scope, the easier the PR review. Enforced: pre-commit rejects unstaged or untracked files and path commits (`git commit <path>`).
+- Conventional Commits, checked by `scripts/rules/commit-msg.ts`.
+- Local first; CI/CD later.
+- Keep docs short, factual, in the owner's voice.
+- Max strictness/security in every config, latest options of current versions.
+- Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools).
+- When unsure: check real docs/source, compare options, propose the best.
+- New deps: ask first; release-age gate in `bunfig.toml`.
+- No exception lists: derive from a source of truth (e.g. `package.json`) so rules scale.
+- Zero dev setup beyond `bun i`; never require or change global/user git config (some devs use `includeIf`).
+- Hooks run `bun run verify` on commit and push; run it yourself before a handoff without a commit. Never `--no-verify`.
+- TypeScript config: root `tsconfig.json` holds the options shared by all parts (strictness) and type-checks every `.ts` in the repo, so new files are never skipped. A part with its own environment (e.g. Angular app: DOM types; Worker: Workers types) adds a `tsconfig.json` in its folder that extends the root and sets only its own `types`/`include`.
+- Cross-platform (Windows, macOS, Linux): scripts and hooks in Bun (TS + Bun shell), no sh-only tools.
+- Git hooks: `.githooks/<hook>` (no extension, Git needs it) imports `hooks.ts`, which runs that hook. `bun i` runs `prepare`, which sets repo-local `core.hooksPath`. Git is required: no `.git`, no install (`prepare` fails). No hook manager such as moon `vcs.hooks`: those generate bash/PowerShell scripts that are not type-checked and are wired only after their own run.
+- Editor: OpenIDEA runs the project oxlint (`.openidea/settings.toml`); restart its oxlint server after changing `oxlint.config.ts` (no config reload).
+- DRY: one place per fact, in code and docs; never list what code or `package.json` already says. A reason sits next to the code it explains; elsewhere, point to it.
+- `scripts/`, `.githooks/` and tool configs stay project-agnostic (reusable in other repos): no project names or paths; project specifics live in `package.json`, README, AGENTS.md.
+- A file description only when it adds what the name and code do not (a reason, a non-obvious rule); it goes first (before imports) as `//` comments, followed by a blank line; `/** */` only for JSDoc of functions.
+- Small focused files: one responsibility per file, short name after it (e.g. `scripts/rules/commands.ts`); files run by Git or package managers are named after their hook (`commit-msg.ts`, `preinstall.ts`).
+- Two entry points: README.md for people (what the project is, setup), AGENTS.md for agents (README first, then rules). All rules live here only.
+
+## Security
+
+- Shift left: every stage checks: editor (oxfmt on save), git hooks (`.githooks/hooks.ts`), later CI. Add a tool when its stage arrives.
+- Secrets only via 1Password (`op`), never in repo; `.env` only as last resort.
+- Only `bun i` and `bun run`; never `bun x` (= `bunx`), npm, npx, pnpm, yarn: they fetch packages outside `bun.lock`. Enforced: `preinstall`, `bun run rules` (commands may run only bun, git or direct-dependency bins).
+- `bun.lock` committed; dependency lifecycle scripts blocked: `trustedDependencies: []` also disables Bun's default allowlist; add a package only after review.
+- `bun audit` on every commit (needs network: security first); findings: fix or justify.

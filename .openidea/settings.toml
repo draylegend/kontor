@@ -1,0 +1,8 @@
+[languages.oxfmt]
+prefer = true
+runOnSave = true
+
+# Use the project's oxlint (its version and config) on Bun, not the IDE's own copy.
+[languageServers.oxlint]
+command = "bun"
+args = ["run", "--bun", "oxlint", "--lsp"]

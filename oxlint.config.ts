@@ -1,0 +1,35 @@
+import type { OxlintConfig } from 'oxlint';
+
+export default {
+  // All stable categories; not `nursery` (unstable) and not `restriction` (its rules contradict each other).
+  categories: {
+    correctness: 'error',
+    pedantic: 'error',
+    perf: 'error',
+    style: 'error',
+    suspicious: 'error',
+  },
+  options: {
+    denyWarnings: true,
+    reportUnusedDisableDirectives: 'error',
+    typeAware: true,
+  },
+  // Plugins for code that exists (TypeScript, promises, JSDoc); framework plugins come with their code.
+  plugins: ['eslint', 'typescript', 'unicorn', 'oxc', 'import', 'promise', 'jsdoc'],
+  rules: {
+    // A comment line that continues the previous one goes on lowercase, as in normal prose.
+    'eslint/capitalized-comments': ['error', 'always', { ignoreConsecutiveComments: true }],
+    // 0/1/-1 are not "magic" (empty checks, exit codes, last item).
+    'eslint/no-magic-numbers': ['error', { ignore: [-1, 0, 1] }],
+    // Conflicts with sort-vars when declarations depend on each other.
+    'eslint/one-var': 'off',
+    // Oxfmt sorts imports (by path); this rule sorts by name and would fight it.
+    'eslint/sort-imports': 'off',
+    // No-named-export and prefer-default-export contradict each other; named exports keep imports consistent.
+    'import/no-named-export': 'off',
+    'import/prefer-default-export': 'off',
+    // TypeScript already has the types; repeating them in JSDoc breaks DRY.
+    'jsdoc/require-param-type': 'off',
+    'jsdoc/require-returns-type': 'off',
+  },
+} satisfies OxlintConfig;

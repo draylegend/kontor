@@ -1,0 +1,9 @@
+[install]
+# Exact versions: the same code on every install, updates only on purpose.
+exact = true
+# Skip versions younger than 7 days: compromised releases are usually caught and pulled by then.
+minimumReleaseAge = 604800
+
+[run]
+# Many CLIs (oxlint, oxfmt, ...) start with `#!/usr/bin/env node`; force Bun so Node is never used.
+bun = true

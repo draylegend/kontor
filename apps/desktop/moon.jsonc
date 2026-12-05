@@ -13,6 +13,7 @@
       "inputs": ["**/*", "/tsconfig.json", "/bun.lock"],
       "outputs": ["/dist/apps/desktop"],
     },
-    "verify": { "deps": ["check", "build"] },
+    // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).
+    "verify": { "deps": ["check", "build"], "inputs": ["**/*", "/tsconfig.json", "/bun.lock"] },
   },
 }

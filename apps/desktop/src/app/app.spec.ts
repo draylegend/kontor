@@ -40,3 +40,8 @@ test('opens the first section for an unknown path', async () => {
   const root = await render('/nowhere');
   expect(root.querySelector('a[aria-current="page"]')?.textContent.trim()).toBe('Leads');
 });
+
+test('renders the page as the main landmark', async () => {
+  const root = await render('/leads');
+  expect(root.querySelector('main[feature]')?.textContent.trim()).toBe('Leads');
+});

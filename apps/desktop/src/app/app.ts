@@ -30,9 +30,9 @@ import { SECTIONS } from './sections.ts';
       border-inline-end: 1px solid color-mix(in srgb, currentColor 15%, transparent);
       padding: 0.75rem;
     }
-    main {
-      overflow: auto;
-      padding: 1.5rem;
+    /* The outlet is an empty marker; the page (its <main>) comes after it as the second column. */
+    router-outlet {
+      display: none;
     }
   `,
   template: `
@@ -53,7 +53,7 @@ import { SECTIONS } from './sections.ts';
         }
       </ul>
     </nav>
-    <main><router-outlet /></main>
+    <router-outlet />
   `,
 })
 export class App {

@@ -3,7 +3,7 @@
 import { Component, input } from '@angular/core';
 
 @Component({
-  selector: 'k-placeholder',
+  selector: 'main[feature=placeholder]',
   template: `<h1>{{ title() }}</h1>`,
 })
 export class Placeholder {

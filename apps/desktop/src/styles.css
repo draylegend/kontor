@@ -1,5 +1,36 @@
 /* ui-sdk components are unstyled; its default look is the starting point. */
 @import '@ui-sdk/core/web.css';
+/* Inter 4 with the optical size axis (large text gets the tighter display cut), SIL OFL 1.1; all
+   subsets by unicode-range (Cyrillic for Russian texts), bundled: no third-party font requests. */
+@import '@fontsource-variable/inter/opsz.css';
+
+/* The draylegend.dev look (its src/styles.css): cool greys (hue 255), coral as the one accent, used
+   sparingly (the current section, the focus ring). Mapped onto ui-sdk's variables; light-dark()
+   follows the system theme, as web.css does (color-scheme: light dark). Unlayered, so it wins over
+   web.css (@layer ui-sdk). */
+:root {
+  --coral-ink: light-dark(oklch(0.52 0.16 36), oklch(0.78 0.14 42));
+  --ui-background: light-dark(oklch(0.968 0.002 255), oklch(0.185 0.009 255));
+  --ui-border: light-dark(oklch(0.912 0.004 255), oklch(0.275 0.01 255));
+  --ui-destructive: light-dark(oklch(0.55 0.2 28), oklch(0.72 0.18 28));
+  --ui-font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --ui-foreground: light-dark(oklch(0.27 0.01 255), oklch(0.87 0.006 255));
+  --ui-input: light-dark(oklch(0.64 0.006 255), oklch(0.53 0.01 255));
+  --ui-muted: light-dark(oklch(0.94 0.003 255), oklch(0.24 0.01 255));
+  --ui-muted-foreground: light-dark(oklch(0.46 0.01 255), oklch(0.72 0.01 255));
+  --ui-primary: light-dark(oklch(0.22 0.01 255), oklch(0.92 0.006 255));
+  --ui-primary-foreground: light-dark(oklch(0.98 0 0), oklch(0.2 0.01 255));
+  --ui-radius: 0.375rem;
+  --ui-ring: light-dark(oklch(0.62 0.17 38), oklch(0.74 0.15 40));
+}
+
+/* web.css styles only its components; the page takes the same colours and type. */
+body {
+  background: var(--ui-background);
+  color: var(--ui-foreground);
+  font: var(--ui-font-size) / var(--ui-line-height) var(--ui-font-sans);
+  margin: 0;
+}
 
 /* Every page: a page component is its own <main> (AGENTS.md). */
 main[feature] {

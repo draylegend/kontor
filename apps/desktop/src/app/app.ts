@@ -27,8 +27,12 @@ import { SECTIONS } from './sections.ts';
       height: 100dvh;
     }
     nav {
-      border-inline-end: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+      border-inline-end: 1px solid var(--ui-border);
       padding: 0.75rem;
+    }
+    /* Coral marks the current section (styles.css). */
+    a[data-current] {
+      color: var(--coral-ink);
     }
     /* The outlet is an empty marker; the page (its <main>) comes after it as the second column. */
     router-outlet {

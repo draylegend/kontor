@@ -5,6 +5,7 @@
     "": {
       "name": "kontor",
       "devDependencies": {
+        "@moonrepo/cli": "2.6.6",
         "@types/bun": "1.4.5",
         "oxfmt": "0.81.0",
         "oxlint": "1.96.0",
@@ -14,6 +15,22 @@
   },
   "trustedDependencies": [],
   "packages": {
+    "@moonrepo/cli": ["@moonrepo/cli@2.6.6", "", { "dependencies": { "detect-libc": "^2.1.2" }, "optionalDependencies": { "@moonrepo/core-linux-arm64-gnu": "2.6.6", "@moonrepo/core-linux-arm64-musl": "2.6.6", "@moonrepo/core-linux-x64-gnu": "2.6.6", "@moonrepo/core-linux-x64-musl": "2.6.6", "@moonrepo/core-macos-arm64": "2.6.6", "@moonrepo/core-macos-x64": "2.6.6", "@moonrepo/core-windows-x64-msvc": "2.6.6" }, "bin": { "moon": "moon.js", "moonx": "moonx.js" } }, "sha512-BIhths8+OHO/jpT1QE9O8MfSpNWNIofVYxI47ChgIEPUHK9pnmn+Vo4z8wZW3aiFZ+jjlyCL1PFHObuDVvJ8jQ=="],
+
+    "@moonrepo/core-linux-arm64-gnu": ["@moonrepo/core-linux-arm64-gnu@2.6.6", "", { "os": "linux", "cpu": "arm64", "libc": "glibc" }, "sha512-HbHxKDYbv/OE99aZdXuxE4hkLNWxP4PMHXsRwQUwSUXXmvPeU6p9zK0d4BjoN3GxG3cFBjl3OhMyIinr4jxQ7g=="],
+
+    "@moonrepo/core-linux-arm64-musl": ["@moonrepo/core-linux-arm64-musl@2.6.6", "", { "os": "linux", "cpu": "arm64", "libc": "musl" }, "sha512-MbEkiARbA2La0RUgoCXtMLGSox+snZd5OYcEXZjO+UCJTLId0ZsIAySqW+lhHkBIiMUU2oOjApKZYTVJhj8j7A=="],
+
+    "@moonrepo/core-linux-x64-gnu": ["@moonrepo/core-linux-x64-gnu@2.6.6", "", { "os": "linux", "cpu": "x64", "libc": "glibc" }, "sha512-3ezDuhKfF4vTuSoUFU05x4L0ORg2jJTgif0ztpQaHPaEes8kgweaFBigaV79Z1QiArACEukbLA3JTQvY22JA5Q=="],
+
+    "@moonrepo/core-linux-x64-musl": ["@moonrepo/core-linux-x64-musl@2.6.6", "", { "os": "linux", "cpu": "x64", "libc": "musl" }, "sha512-Di0RP86/6UrpSg7C/6+hhlvE5G1c4q5kwIxRrs17JCInxJA/998lv9ULREDo1/pZM1CC3k7chCnqa+Cume2vow=="],
+
+    "@moonrepo/core-macos-arm64": ["@moonrepo/core-macos-arm64@2.6.6", "", { "os": "darwin", "cpu": "arm64" }, "sha512-hkWS8zqSGC9OFAWSnJ8dPtDFe9yiNjXKgQCUikNWNldyQ3gYT2DPC6kC+92D6BF30XANM3Fmz+zHGjHHjr9ymA=="],
+
+    "@moonrepo/core-macos-x64": ["@moonrepo/core-macos-x64@2.6.6", "", { "os": "darwin", "cpu": "x64" }, "sha512-nQyEEcv/RLPcfw/kAJC0kCfr60gHr1G3/uSliOcEPSrHCMqeIt+rlBZOX2H5IpsDm8zlIljc5VenuKNYQgHL0A=="],
+
+    "@moonrepo/core-windows-x64-msvc": ["@moonrepo/core-windows-x64-msvc@2.6.6", "", { "os": "win32", "cpu": "x64" }, "sha512-Dt0Hw6JjyD17E4ofAMwR+l3c0STJJKOfQIV9Vawd6zXXgKLfi+M9xLpRxKgTu1HcmfTB6BZ3cipRxen6fmYzjA=="],
+
     "@oxfmt/binding-android-arm-eabi": ["@oxfmt/binding-android-arm-eabi@0.81.0", "", { "os": "android", "cpu": "arm" }, "sha512-wlb5bszpOCKBg52In0Hrqz8zdzjQ8hQtZjdnfC3rZp2ondwPqUwwXuBZku0h6FEvK08DnZhzztB+DvtmmHrByg=="],
 
     "@oxfmt/binding-android-arm64": ["@oxfmt/binding-android-arm64@0.81.0", "", { "os": "android", "cpu": "arm64" }, "sha512-JMHJYkgpIJSeY+pIi2LAm+Qj61xIdqkbI5RAISITWxT8gzuqR0DkA1ZEgIZ+0B/ydTtGQv/+y4CFHDOgwgJwfA=="],
@@ -111,6 +128,8 @@
     "@types/node": ["@types/node@26.6.11", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ=="],
 
     "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
+
+    "detect-libc": ["detect-libc@2.1.2", "", {}, "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ=="],
 
     "oxfmt": ["oxfmt@0.81.0", "", { "dependencies": { "tinypool": "2.2.0" }, "optionalDependencies": { "@oxfmt/binding-android-arm-eabi": "0.81.0", "@oxfmt/binding-android-arm64": "0.81.0", "@oxfmt/binding-darwin-arm64": "0.81.0", "@oxfmt/binding-darwin-x64": "0.81.0", "@oxfmt/binding-freebsd-x64": "0.81.0", "@oxfmt/binding-linux-arm-gnueabihf": "0.81.0", "@oxfmt/binding-linux-arm-musleabihf": "0.81.0", "@oxfmt/binding-linux-arm64-gnu": "0.81.0", "@oxfmt/binding-linux-arm64-musl": "0.81.0", "@oxfmt/binding-linux-ppc64-gnu": "0.81.0", "@oxfmt/binding-linux-riscv64-gnu": "0.81.0", "@oxfmt/binding-linux-riscv64-musl": "0.81.0", "@oxfmt/binding-linux-s390x-gnu": "0.81.0", "@oxfmt/binding-linux-x64-gnu": "0.81.0", "@oxfmt/binding-linux-x64-musl": "0.81.0", "@oxfmt/binding-openharmony-arm64": "0.81.0", "@oxfmt/binding-win32-arm64-msvc": "0.81.0", "@oxfmt/binding-win32-ia32-msvc": "0.81.0", "@oxfmt/binding-win32-x64-msvc": "0.81.0" }, "peerDependencies": { "@astrojs/compiler-rs": "^0.5.0", "svelte": "^5.0.0", "vite-plus": "*" }, "optionalPeers": ["@astrojs/compiler-rs", "svelte", "vite-plus"], "bin": { "oxfmt": "bin/oxfmt" } }, "sha512-EIuSGUDB9hoHgppuQzTKI3DI1UJzPFTUrf3GGPqSef1tbdY1UNHsy240cOsPDxHFdvW6PJLr3WHS2RG1qvnd8Q=="],
 

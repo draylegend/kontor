@@ -16,17 +16,13 @@
   },
   "type": "module",
   "scripts": {
-    "lint": "oxlint",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "check": "tsrs",
-    "prepare": "git config core.hooksPath .githooks",
-    "verify": "bun run check && bun run lint && bun run fmt:check && bun run rules && bun run audit",
-    "audit": "bun audit",
+    "prepare": "git config core.hooksPath .githooks && moon sync",
     "preinstall": "bun scripts/preinstall.ts",
-    "rules": "bun scripts/rules/commands.ts && bun scripts/rules/ascii.ts"
+    "fmt": "moon run :fmt",
+    "verify": "moon run :verify"
   },
   "devDependencies": {
+    "@moonrepo/cli": "2.6.6",
     "@types/bun": "1.4.5",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",

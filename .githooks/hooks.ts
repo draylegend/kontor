@@ -27,7 +27,8 @@ const preCommit = async (): Promise<void> => {
   // The work tree equals the commit now: format it and re-stage, so formatting lands in this commit.
   await $`bun run fmt`;
   await $`git add -u`;
-  await $`bun run verify`;
+  // Only projects with staged changes (moon); pre-push still checks everything.
+  await $`bun run verify --affected --status staged`;
 };
 
 const hooks: Readonly<Record<string, () => Promise<unknown>>> = {

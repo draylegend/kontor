@@ -7,11 +7,12 @@ Read [README.md](README.md) first.
 - TypeScript, Bun. No Node.js: everything runs on Bun.
 - tsrs (type check, Rust port of TS 7), oxlint (type-aware via tsrs), oxfmt. Prefer the fastest tool.
 - tsrs is beta, chosen for speed; Angular's build plugin (vite-plugin-ngp) supports tsrs for type checking.
+- moon runs all tasks (`moon.jsonc` per project; the repo root is project `workspace`); `package.json` scripts are only entry points (`bun run verify`, `bun run fmt`). Tasks call tool bins as `bun run <bin>`: without its JS toolchain, moon puts no `node_modules/.bin` on PATH. Telemetry off.
 - Add stack parts and their rules only when they enter the code.
 
 ## Rules
 
-- English only, everywhere: files, names, comments, commits. Enforced: `bun run rules` (non-ASCII fails).
+- English only, everywhere: files, names, comments, commits. Enforced: moon task `ascii` (non-ASCII fails).
 - No guesses: verify every claim (code, tools, external services such as GitHub) by running it or reading the source before stating or relying on it, and state how it was verified (command, its output, doc link); a claim not checked is marked as unverified.
 - Every applied decision is recorded in the repo with its reason (here, or a comment next to the code).
 - Git object format SHA-256 (`git init --object-format=sha256`), also on GitHub: security first; SHA-1 is broken for collisions. Fixed at repo creation, cannot be changed later.
@@ -30,15 +31,15 @@ Read [README.md](README.md) first.
 - Local first; CI/CD later.
 - Keep docs short, factual, in the owner's voice.
 - Max strictness/security in every config, latest options of current versions.
-- Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools).
+- Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools); moon configs are JSONC with `$schema` (moon has no TypeScript config; Pkl needs an extra binary), schemas created by `moon sync` in `prepare`.
 - When unsure: check real docs/source, compare options, propose the best.
 - New deps: ask first; release-age gate in `bunfig.toml`.
 - No exception lists: derive from a source of truth (e.g. `package.json`) so rules scale.
 - Zero dev setup beyond `bun i`; never require or change global/user git config (some devs use `includeIf`).
-- Hooks run `bun run verify` on commit and push; run it yourself before a handoff without a commit. Never `--no-verify`.
+- Hooks run `bun run verify` on commit (only projects with staged changes) and push (all); run it yourself before a handoff without a commit. Never `--no-verify`.
 - TypeScript config: root `tsconfig.json` holds the options shared by all parts (strictness) and type-checks every `.ts` in the repo, so new files are never skipped. A part with its own environment (e.g. Angular app: DOM types; Worker: Workers types) adds a `tsconfig.json` in its folder that extends the root and sets only its own `types`/`include`.
 - Cross-platform (Windows, macOS, Linux): scripts and hooks in Bun (TS + Bun shell), no sh-only tools.
-- Git hooks: `.githooks/<hook>` (no extension, Git needs it) imports `hooks.ts`, which runs that hook. `bun i` runs `prepare`, which sets repo-local `core.hooksPath`. Git is required: no `.git`, no install (`prepare` fails). No hook manager such as moon `vcs.hooks`: those generate bash/PowerShell scripts that are not type-checked and are wired only after their own run.
+- Git hooks: `.githooks/<hook>` (no extension, Git needs it) imports `hooks.ts`, which runs that hook. `bun i` runs `prepare`, which sets repo-local `core.hooksPath` and runs `moon sync`. Git is required: no `.git`, no install (`prepare` fails). No hook manager such as moon `vcs.hooks`: those generate bash/PowerShell scripts that are not type-checked and are wired only after their own run.
 - Editor: OpenIDEA runs the project oxlint (`.openidea/settings.toml`); restart its oxlint server after changing `oxlint.config.ts` (no config reload).
 - DRY: one place per fact, in code and docs; never list what code or `package.json` already says. A reason sits next to the code it explains; elsewhere, point to it.
 - `scripts/`, `.githooks/` and tool configs stay project-agnostic (reusable in other repos): no project names or paths; project specifics live in `package.json`, README, AGENTS.md.
@@ -50,6 +51,6 @@ Read [README.md](README.md) first.
 
 - Shift left: every stage checks: editor (oxfmt on save), git hooks (`.githooks/hooks.ts`), later CI. Add a tool when its stage arrives.
 - Secrets only via 1Password (`op`), never in repo; `.env` only as last resort.
-- Only `bun i` and `bun run`; never `bun x` (= `bunx`), npm, npx, pnpm, yarn: they fetch packages outside `bun.lock`. Enforced: `preinstall`, `bun run rules` (commands may run only bun, git or direct-dependency bins).
+- Only `bun i` and `bun run`; never `bun x` (= `bunx`), npm, npx, pnpm, yarn: they fetch packages outside `bun.lock`. Enforced: `preinstall`, moon task `commands` (package.json scripts, moon tasks and Bun shell calls may run only bun, git or direct-dependency bins).
 - `bun.lock` committed; dependency lifecycle scripts blocked: `trustedDependencies: []` also disables Bun's default allowlist; add a package only after review.
 - `bun audit` on every commit (needs network: security first); findings: fix or justify.

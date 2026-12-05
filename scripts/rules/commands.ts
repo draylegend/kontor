@@ -1,6 +1,7 @@
-// Fails if a package.json script or Bun shell call runs anything but bun (not `bun x`), git or a dependency bin.
+// Fails if a package.json script, moon task or Bun shell call runs anything but bun (not `bun x`), git or a dependency bin.
 // Reason: AGENTS.md, Security. Allowed bins come from package.json, no lists.
 
+import { readMoonCommands } from './moon.ts';
 import { readPackages } from './package.ts';
 import { gitPaths } from './paths.ts';
 import { report } from './report.ts';
@@ -40,7 +41,8 @@ for (const text of tsTexts) {
     shellCmds.push(match.groups?.['command'] ?? '');
   }
 }
-const problems = [...scriptCmds, ...shellCmds]
+const moonCmds = await readMoonCommands();
+const problems = [...scriptCmds, ...moonCmds, ...shellCmds]
   .flatMap(line => splitCommands(line))
   .filter(cmd => !isAllowed(cmd));
 report('commands: only bun, git and dependency bins may run', problems);

@@ -8,6 +8,7 @@ import {
 } from '@ui-sdk/angular/navigation-menu';
 
 import { SECTIONS } from './sections.ts';
+import { WrapArrows } from './wrap-arrows.ts';
 
 @Component({
   selector: 'k-app',
@@ -19,6 +20,7 @@ import { SECTIONS } from './sections.ts';
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
+    WrapArrows,
   ],
   styles: `
     :host {
@@ -36,7 +38,7 @@ import { SECTIONS } from './sections.ts';
     }
   `,
   template: `
-    <nav uiNavigationMenu aria-label="Sections" orientation="vertical">
+    <nav uiNavigationMenu aria-label="Sections" orientation="vertical" kWrapArrows>
       <ul uiNavigationMenuList>
         @for (section of sections; track section.path) {
           <li uiNavigationMenuItem>

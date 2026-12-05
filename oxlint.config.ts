@@ -9,6 +9,8 @@ export default {
     style: 'error',
     suspicious: 'error',
   },
+  // Own rules (`local/...`); JS plugins are alpha, not covered by semver.
+  jsPlugins: ['./scripts/lint/sort-keys.ts'],
   options: {
     denyWarnings: true,
     reportUnusedDisableDirectives: 'error',
@@ -30,6 +32,9 @@ export default {
     'eslint/one-var': 'off',
     // Oxfmt sorts imports (by path); this rule sorts by name and would fight it.
     'eslint/sort-imports': 'off',
+    // Replaced by local/sort-keys: the built-in allows only one order, but decorator metadata names
+    // its `selector` first (reason: scripts/lint/sort-keys.ts).
+    'eslint/sort-keys': 'off',
     // No-named-export and prefer-default-export contradict each other; named exports keep imports consistent.
     'import/no-named-export': 'off',
     // Bun implements Node built-ins natively; browser code cannot import them anyway (an app's tsconfig has no Node types).
@@ -38,6 +43,7 @@ export default {
     // TypeScript already has the types; repeating them in JSDoc breaks DRY.
     'jsdoc/require-param-type': 'off',
     'jsdoc/require-returns-type': 'off',
+    'local/sort-keys': 'error',
     // Angular classes such as a component with only a template are empty by design.
     'typescript/no-extraneous-class': ['error', { allowWithDecorator: true }],
   },

@@ -28,6 +28,8 @@
     "@angular/core": "22.3.2",
     "@angular/platform-browser": "22.3.2",
     "@angular/router": "22.3.2",
+    "@ui-sdk/angular": "0.1.0-beta.24",
+    "@ui-sdk/core": "0.1.0-beta.24",
     "rxjs": "7.8.2"
   },
   "devDependencies": {

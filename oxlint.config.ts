@@ -26,6 +26,9 @@ export default {
       'error',
       { capIsNewExceptionPattern: '^(Component|Directive|Injectable|Pipe|Service)$' },
     ],
+    // Import-type-specifier-style wants types in their own `import type`, which this rule would
+    // count as a duplicate of the value import from the same module.
+    'eslint/no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],
     // 0/1/-1 are not "magic" (empty checks, exit codes, last item).
     'eslint/no-magic-numbers': ['error', { ignore: [-1, 0, 1] }],
     // Conflicts with sort-vars when declarations depend on each other.

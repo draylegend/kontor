@@ -1,7 +1,7 @@
 {
   "$schema": "./cache/schemas/workspace.json",
-  // The repo root is one project for now (tooling); apps and workers come with their code.
-  "projects": { "workspace": "." },
+  // The repo root is project `workspace` (tooling); each app is a project of its own.
+  "projects": { "workspace": ".", "desktop": "apps/desktop" },
   // No anonymous usage data and no version check calls: nothing leaves the machine unasked.
   "telemetry": false,
   "vcs": { "defaultBranch": "dev", "provider": "github" },

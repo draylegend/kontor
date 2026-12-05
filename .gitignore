@@ -32,3 +32,6 @@ service-account*.json
 # moon
 .moon/cache
 .moon/docker
+
+# Build output of all apps (dist/<app>)
+dist

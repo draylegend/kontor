@@ -1,19 +1,24 @@
 {
   "$schema": "../../.moon/cache/schemas/project.json",
+  "fileGroups": {
+    // What a task result depends on: moon reruns a task only when one of these changes, else it
+    // replays the cached result. Beyond the app's own files: the root tsconfig.json it extends,
+    // and bun.lock, which pins every dependency version (an update of Angular, Vite, Vitest
+    // changes no app file but can break the app). A leading `/` means the workspace root.
+    "sources": ["**/*", "/tsconfig.json", "/bun.lock"],
+  },
   "tasks": {
-    // Project files plus the root tsconfig it extends and the lockfile (dependency versions).
-    "check": {
-      "command": "bun run tsrs -p tsconfig.json",
-      "inputs": ["**/*", "/tsconfig.json", "/bun.lock"],
-    },
+    "check": { "command": "bun run tsrs -p tsconfig.json", "inputs": ["@group(sources)"] },
     // `--bun`: vite and its plugins run on Bun, never Node.
     "dev": { "command": "bun run --bun vite", "preset": "server" },
     "build": {
       "command": "bun run --bun vite build",
-      "inputs": ["**/*", "/tsconfig.json", "/bun.lock"],
+      "inputs": ["@group(sources)"],
       "outputs": ["/dist/apps/desktop"],
     },
+    // `--bun` as for vite; `run`: once, no watch mode.
+    "test": { "command": "bun run --bun vitest run", "inputs": ["@group(sources)"] },
     // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).
-    "verify": { "deps": ["check", "build"], "inputs": ["**/*", "/tsconfig.json", "/bun.lock"] },
+    "verify": { "deps": ["check", "build", "test"], "inputs": ["@group(sources)"] },
   },
 }

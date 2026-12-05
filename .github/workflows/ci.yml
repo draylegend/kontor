@@ -27,6 +27,8 @@ jobs:
         with:
           # No Git token left on disk for later steps.
           persist-credentials: false
+          # Full history: moon compares the PR with its base (`origin/dev`) to find changed files.
+          fetch-depth: 0
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           # One place for the version: `packageManager` in package.json.
@@ -35,6 +37,9 @@ jobs:
           no-cache: true
       - run: bun i --frozen-lockfile
       - run: bun run verify
+        env:
+          # Without a local `dev` branch, moon needs the remote one as its base.
+          MOON_BASE: origin/dev
       # The title comes via env, never interpolated into the command (script injection).
       - name: pr title
         env:

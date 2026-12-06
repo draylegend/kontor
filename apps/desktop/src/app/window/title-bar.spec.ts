@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, test } from 'vitest';
 
@@ -11,11 +12,12 @@ interface Rendered {
 }
 
 // Renders the bar with a stand-in for the main process that records the requests.
-const render = async (platform: string): Promise<Rendered> => {
+const render = async (platform: string, maximized = false): Promise<Rendered> => {
   const calls: string[] = [];
   const record = (name: string): Promise<number> => Promise.resolve(calls.push(name));
   const controls: WindowControls = {
     close: () => record('close'),
+    maximized: signal(maximized),
     minimize: () => record('minimize'),
     platform: () => Promise.resolve(platform),
     toggleMaximize: () => record('toggleMaximize'),
@@ -54,4 +56,11 @@ test('maximizes or restores on a double click on the bar, not on its buttons', a
   root.querySelector('button')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   root.querySelector('span')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   expect(calls).toStrictEqual(['toggleMaximize']);
+});
+
+test('turns maximize into restore while the window is maximized', async () => {
+  const { root } = await render('linux', true);
+  expect(root.querySelector('[data-action="maximize"]')?.getAttribute('aria-label')).toBe(
+    'Restore',
+  );
 });

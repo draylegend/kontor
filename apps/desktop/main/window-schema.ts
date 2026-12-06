@@ -14,7 +14,10 @@ interface WindowSchema {
       toggleMaximize: { params: undefined; response: undefined };
     };
   }>;
-  readonly webview: RPCSchema;
+  readonly webview: RPCSchema<{
+    // Sent on every resize: the maximize button turns into restore while the window is maximized.
+    messages: { maximized: boolean };
+  }>;
 }
 
 export type { WindowSchema };

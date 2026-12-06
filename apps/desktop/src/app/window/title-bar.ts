@@ -2,6 +2,8 @@
 // its buttons, placed as the system does: macOS on the left (close, minimize, maximize), Windows
 // and Linux on the right (minimize, maximize, close). A double click on the bar maximizes or
 // restores, as on every system; not on the buttons (a fast second click there stays a click).
+// The buttons look the same on every system and fill the bar's height up to the window edge, so
+// the mouse thrown into the corner of a maximized window still hits close (Fitts's law).
 
 import { Component, inject, resource } from '@angular/core';
 
@@ -17,36 +19,36 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
   },
   styles: `
     :host {
-      align-items: center;
+      align-items: stretch;
       border-block-end: 1px solid var(--ui-border);
       display: flex;
-      gap: 0.5rem;
       height: 2.25rem;
-      padding-inline: 0.5rem;
       user-select: none;
     }
     :host([data-platform='darwin']) {
       flex-direction: row-reverse;
     }
     span {
+      align-self: center;
       flex: 1;
       font-weight: 600;
       text-align: center;
     }
     div {
       display: flex;
-      gap: 0.25rem;
     }
     :host([data-platform='darwin']) [data-action='close'] {
       order: -1;
     }
     button {
+      align-items: center;
       background: none;
       border: 0;
-      border-radius: var(--ui-radius);
       color: inherit;
-      height: 1.75rem;
-      width: 2.25rem;
+      display: flex;
+      justify-content: center;
+      padding: 0;
+      width: 2.875rem;
     }
     button:hover {
       background: var(--ui-muted);
@@ -54,6 +56,12 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
     button[data-action='close']:hover {
       background: var(--ui-destructive);
       color: var(--ui-primary-foreground);
+    }
+    svg {
+      fill: none;
+      height: 0.625rem;
+      stroke: currentColor;
+      width: 0.625rem;
     }
   `,
   template: `
@@ -65,18 +73,24 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
         aria-label="Minimize"
         (click)="controls.minimize()"
       >
-        &#8211;
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" /></svg>
       </button>
       <button
         type="button"
         data-action="maximize"
-        aria-label="Maximize"
+        [attr.aria-label]="controls.maximized() ? 'Restore' : 'Maximize'"
         (click)="controls.toggleMaximize()"
       >
-        &#9633;
+        @if (controls.maximized()) {
+          <svg viewBox="0 0 10 10" aria-hidden="true">
+            <path d="M2.5 2.5V.5h7v7h-2M.5 2.5h7v7h-7z" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5h9v9h-9z" /></svg>
+        }
       </button>
       <button type="button" data-action="close" aria-label="Close" (click)="controls.close()">
-        &#10005;
+        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" /></svg>
       </button>
     </div>
   `,

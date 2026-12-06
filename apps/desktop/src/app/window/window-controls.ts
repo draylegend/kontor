@@ -2,7 +2,8 @@
 // token, so tests and a plain browser get a stand-in: the Electrobun view SDK needs the window
 // Electrobun opened.
 
-import { InjectionToken } from '@angular/core';
+import { InjectionToken, signal } from '@angular/core';
+import type { Signal } from '@angular/core';
 
 import type { WindowSchema } from '../../../main/window-schema.ts';
 
@@ -10,27 +11,35 @@ type Request = keyof WindowSchema['bun']['requests'];
 
 interface WindowControls {
   readonly close: () => Promise<unknown>;
+  // The window starts not maximized; the main process reports each change.
+  readonly maximized: Signal<boolean>;
   readonly minimize: () => Promise<unknown>;
   readonly platform: () => Promise<string>;
   readonly toggleMaximize: () => Promise<unknown>;
 }
 
 // Loaded on the first request: the SDK reads Electrobun's globals when its module runs.
-const connect = async (): Promise<(request: Request) => Promise<unknown>> => {
+const connect = async (
+  maximized: (value: boolean) => void,
+): Promise<(request: Request) => Promise<unknown>> => {
   const { Electroview } = await import('electrobun/view');
-  const rpc = Electroview.defineRPC<WindowSchema>({ handlers: {} });
+  const rpc = Electroview.defineRPC<WindowSchema>({ handlers: { messages: { maximized } } });
   const view = new Electroview({ rpc });
   return request => Promise.resolve(view.rpc?.request(request));
 };
 
 const electrobunControls = (): WindowControls => {
-  const send = connect();
+  const maximized = signal(false);
+  const send = connect(value => {
+    maximized.set(value);
+  });
   const call = async (request: Request): Promise<unknown> => {
     const sendRequest = await send;
     return sendRequest(request);
   };
   return {
     close: () => call('close'),
+    maximized: maximized.asReadonly(),
     minimize: () => call('minimize'),
     platform: async () => String(await call('platform')),
     toggleMaximize: () => call('toggleMaximize'),

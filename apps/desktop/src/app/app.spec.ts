@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -17,6 +18,7 @@ const render = async (url: string): Promise<HTMLElement> => {
         provide: WINDOW_CONTROLS,
         useValue: {
           close: () => Promise.resolve(),
+          maximized: signal(false),
           minimize: () => Promise.resolve(),
           platform: () => Promise.resolve('linux'),
           toggleMaximize: () => Promise.resolve(),

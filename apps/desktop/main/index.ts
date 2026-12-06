@@ -72,4 +72,8 @@ const window = new BrowserWindow({
   titleBarStyle: 'hiddenInset',
   url: await mainViewUrl(),
 });
+// Also covers maximizing by the system (a double click, snapping), not only by the page.
+window.on('resize', () => {
+  rpc.send.maximized(window.isMaximized());
+});
 window.activate();

@@ -1,6 +1,9 @@
+import { join } from 'node:path';
+
 import { ngp } from '@push-based/vite-plugin-ngp';
 import type { ViteUserConfig } from 'vitest/config';
 
+import { electrobunViteAliases } from '../../.hutch/devkit/api/config/electrobun-vite.ts';
 import { DEV_SERVER_PORT } from './main/dev-server.ts';
 
 export default {
@@ -11,6 +14,13 @@ export default {
   cacheDir: '../../node_modules/.vite/apps/desktop',
   // One type checker for the whole repo: tsrs (TypeScript 7), as in the root `check` task.
   plugins: [ngp({ typeChecker: 'tsrs' })],
+  // `electrobun/...` from the SDK Hutch projects (moon task desktop:prepare), as Electrobun's docs
+  // say for external bundlers (guides/project-ownership). `tsconfigPaths`: the app's own import
+  // paths (`@kontor/icons`) come from its tsconfig, one place.
+  resolve: {
+    alias: electrobunViteAliases(join(import.meta.dirname, '../../.hutch/devkit')),
+    tsconfigPaths: true,
+  },
   // The port the main process loads in development (reason: main/dev-server.ts).
   server: { port: DEV_SERVER_PORT, strictPort: true },
   // One config for app and tests: Vitest reads this file when there is no vitest.config.

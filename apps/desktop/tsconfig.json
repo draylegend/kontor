@@ -7,6 +7,17 @@
   "compilerOptions": {
     // Runs in a browser window: DOM types.
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": []
+    "types": [],
+    // Not for this code: the SDK sources join this program, and one view SDK function lacks a return
+    // on one path (`.hutch/devkit/api/browser/index.ts`, Electrobun 2.0.8), as in main/tsconfig.json.
+    "noImplicitReturns": false,
+    // Electrobun SDK from Hutch, as in main/tsconfig.json: the view side of RPC and the RPC types.
+    // `@kontor/icons`: one import path, kept when the icons move to a shared library. Vite reads these
+    // too (vite.config.ts, resolve.tsconfigPaths).
+    "paths": {
+      "@kontor/icons": ["./src/app/icons/index.ts"],
+      "electrobun/rpc": ["../../.hutch/devkit/api/sdks/main/entries/rpc.ts"],
+      "electrobun/view": ["../../.hutch/devkit/api/browser/index.ts"]
+    }
   }
 }

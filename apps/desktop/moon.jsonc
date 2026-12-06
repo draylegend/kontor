@@ -22,11 +22,17 @@
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
     },
-    "check": { "command": "bun run tsrs -p tsconfig.json", "inputs": ["@group(sources)"] },
+    // The page imports the Electrobun SDK too (electrobun/view, electrobun/rpc): it needs `prepare`.
+    "check": {
+      "command": "bun run tsrs -p tsconfig.json",
+      "deps": ["prepare"],
+      "inputs": ["@group(sources)"],
+    },
     // `--bun`: vite and its plugins run on Bun, never Node.
-    "dev": { "command": "bun run --bun vite", "preset": "server" },
+    "dev": { "command": "bun run --bun vite", "deps": ["prepare"], "preset": "server" },
     "build": {
       "command": "bun run --bun vite build",
+      "deps": ["prepare"],
       "inputs": ["@group(sources)"],
       "outputs": ["/dist/apps/desktop"],
     },
@@ -46,7 +52,11 @@
       "preset": "server",
     },
     // `--bun` as for vite; `run`: once, no watch mode.
-    "test": { "command": "bun run --bun vitest run", "inputs": ["@group(sources)"] },
+    "test": {
+      "command": "bun run --bun vitest run",
+      "deps": ["prepare"],
+      "inputs": ["@group(sources)"],
+    },
     // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).
     "verify": { "deps": ["check", "check-main", "build", "test"], "inputs": ["@group(sources)"] },
   },

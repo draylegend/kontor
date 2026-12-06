@@ -8,6 +8,7 @@ import {
 } from '@ui-sdk/angular/navigation-menu';
 
 import { SECTIONS } from './sections.ts';
+import { TitleBar } from './window/title-bar.ts';
 
 @Component({
   selector: 'k-app',
@@ -19,12 +20,17 @@ import { SECTIONS } from './sections.ts';
     RouterLink,
     RouterLinkActive,
     RouterOutlet,
+    TitleBar,
   ],
   styles: `
     :host {
       display: grid;
       grid-template-columns: 14rem 1fr;
+      grid-template-rows: auto 1fr;
       height: 100dvh;
+    }
+    k-title-bar {
+      grid-column: 1 / -1;
     }
     nav {
       border-inline-end: 1px solid var(--ui-border);
@@ -40,6 +46,7 @@ import { SECTIONS } from './sections.ts';
     }
   `,
   template: `
+    <k-title-bar />
     <nav uiNavigationMenu aria-label="Sections" orientation="vertical">
       <ul uiNavigationMenuList>
         @for (section of sections; track section.path) {

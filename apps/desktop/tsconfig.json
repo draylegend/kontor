@@ -7,6 +7,14 @@
   "compilerOptions": {
     // Runs in a browser window: DOM types.
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": []
+    "types": [],
+    // Not for this code: the SDK sources join this program, and one view SDK function lacks a return
+    // on one path (`.hutch/devkit/api/browser/index.ts`, Electrobun 2.0.8), as in main/tsconfig.json.
+    "noImplicitReturns": false,
+    // Electrobun SDK from Hutch, as in main/tsconfig.json: the view side of RPC and the RPC types.
+    "paths": {
+      "electrobun/rpc": ["../../.hutch/devkit/api/sdks/main/entries/rpc.ts"],
+      "electrobun/view": ["../../.hutch/devkit/api/browser/index.ts"]
+    }
   }
 }

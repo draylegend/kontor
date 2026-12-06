@@ -6,10 +6,23 @@ import { expect, test } from 'vitest';
 import { App } from './app.ts';
 import { ROUTES } from './routes.ts';
 import { SECTIONS } from './sections.ts';
+import { WINDOW_CONTROLS } from './window/window-controls.ts';
 
 const render = async (url: string): Promise<HTMLElement> => {
   TestBed.configureTestingModule({
-    providers: [provideRouter(ROUTES, withComponentInputBinding())],
+    providers: [
+      provideRouter(ROUTES, withComponentInputBinding()),
+      // Not inside Electrobun: the title bar gets a stand-in (window-controls.ts).
+      {
+        provide: WINDOW_CONTROLS,
+        useValue: {
+          close: () => Promise.resolve(),
+          minimize: () => Promise.resolve(),
+          platform: () => Promise.resolve('linux'),
+          toggleMaximize: () => Promise.resolve(),
+        },
+      },
+    ],
   });
   const harness = await RouterTestingHarness.create();
   await harness.navigateByUrl(url);

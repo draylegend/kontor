@@ -4,6 +4,6 @@
 
 export { copy } from './copy.ts';
 export { cross } from './cross.ts';
-export { Icon, type IconShape } from './icon.ts';
+export { Icon } from './icon.ts';
 export { minus } from './minus.ts';
 export { square } from './square.ts';

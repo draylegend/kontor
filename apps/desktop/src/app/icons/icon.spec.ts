@@ -3,14 +3,13 @@ import { TestBed } from '@angular/core/testing';
 import { expect, test } from 'vitest';
 
 import { Icon } from './icon.ts';
-import type { IconShape } from './icon.ts';
 
-const SHAPE: IconShape = { paths: ['M4 12h16', 'M12 4v16'] };
+const ICON = 'M4 12h16M12 4v16';
 const SVG = 'http://www.w3.org/2000/svg';
 
-@Component({ imports: [Icon], template: `<svg [kIcon]="shape"></svg>` })
+@Component({ imports: [Icon], template: `<svg [kIcon]="icon"></svg>` })
 class Host {
-  protected readonly shape = SHAPE;
+  protected readonly icon = ICON;
 }
 
 const render = async (): Promise<HTMLElement> => {
@@ -23,12 +22,12 @@ const render = async (): Promise<HTMLElement> => {
   return root;
 };
 
-test('draws the paths as SVG elements, hidden from assistive technology', async () => {
+test('draws the icon as an SVG path, hidden from assistive technology', async () => {
   const root = await render();
   const svg = root.querySelector('svg');
   expect(svg?.getAttribute('aria-hidden')).toBe('true');
   expect(svg?.getAttribute('viewBox')).toBe('0 0 24 24');
   // In the SVG namespace: HTML elements named `path` would not draw.
-  expect(root.getElementsByTagNameNS(SVG, 'path')).toHaveLength(SHAPE.paths.length);
-  expect(root.querySelector(`path[d="${SHAPE.paths[1] ?? ''}"]`)).not.toBeNull();
+  expect(root.getElementsByTagNameNS(SVG, 'path')).toHaveLength(1);
+  expect(root.querySelector('path')?.getAttribute('d')).toBe(ICON);
 });

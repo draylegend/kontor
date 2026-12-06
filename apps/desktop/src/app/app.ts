@@ -12,6 +12,7 @@ import { TitleBar } from './window/title-bar.ts';
 
 @Component({
   selector: 'k-app',
+  host: { class: 'grid h-dvh grid-cols-[14rem_1fr] grid-rows-[auto_1fr]' },
   imports: [
     NavigationMenu,
     NavigationMenuItem,
@@ -22,37 +23,21 @@ import { TitleBar } from './window/title-bar.ts';
     RouterOutlet,
     TitleBar,
   ],
-  styles: `
-    :host {
-      display: grid;
-      grid-template-columns: 14rem 1fr;
-      grid-template-rows: auto 1fr;
-      height: 100dvh;
-    }
-    k-title-bar {
-      grid-column: 1 / -1;
-    }
-    nav {
-      border-inline-end: 1px solid var(--ui-border);
-      padding: 0.75rem;
-    }
-    /* Coral marks the current section (styles.css). */
-    a[data-current] {
-      color: var(--coral-ink);
-    }
-    /* The outlet is an empty marker; the page (its <main>) comes after it as the second column. */
-    router-outlet {
-      display: none;
-    }
-  `,
   template: `
-    <k-title-bar />
-    <nav uiNavigationMenu aria-label="Sections" orientation="vertical">
-      <ul uiNavigationMenuList>
+    <k-title-bar class="col-span-full" />
+    <nav
+      uiNavigationMenu
+      aria-label="Sections"
+      orientation="vertical"
+      class="border-e border-border p-3"
+    >
+      <ul uiNavigationMenuList class="flex flex-col gap-0.5">
         @for (section of sections; track section.path) {
           <li uiNavigationMenuItem>
+            <!-- Coral marks the current section (styles.css). -->
             <a
               uiNavigationMenuLink
+              class="flex h-8 items-center rounded-md px-3 font-medium hover:bg-muted data-current:bg-muted data-current:text-accent"
               [routerLink]="section.path"
               routerLinkActive
               #active="routerLinkActive"
@@ -64,7 +49,8 @@ import { TitleBar } from './window/title-bar.ts';
         }
       </ul>
     </nav>
-    <router-outlet />
+    <!-- An empty marker; the page (its <main>) comes after it as the second column. -->
+    <router-outlet class="hidden" />
   `,
 })
 export class App {

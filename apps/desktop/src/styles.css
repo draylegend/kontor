@@ -35,6 +35,11 @@
   --text-xl--line-height: 1.4;
 }
 
+/* Plain :hover. Tailwind 4 wraps it in @media (hover: hover), which Windows (WebView2) may report as
+   false with a mouse attached, e.g. on a touch laptop: no hover at all
+   (github.com/tailwindlabs/tailwindcss/issues/16531). A desktop app always has a pointer. */
+@custom-variant hover (&:hover);
+
 @layer base {
   :root {
     color-scheme: light dark;

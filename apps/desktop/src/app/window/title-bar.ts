@@ -66,7 +66,7 @@ export class TitleBar {
   // Each button gets one hover colour only: of two `hover:before:bg-*`, the one Tailwind emits later
   // wins, whatever the order in the class list.
   private readonly base =
-    'relative flex w-11.5 items-center justify-center text-[0.75rem] [--icon-stroke:2.5] *:relative before:absolute before:inset-x-0.5 before:inset-y-1 before:rounded-md';
+    'relative flex w-11.5 items-center justify-center *:relative *:size-3 *:stroke-[2.5] before:absolute before:inset-x-0.5 before:inset-y-1 before:rounded-md';
   protected readonly button = `${this.base} hover:before:bg-muted`;
   // On macOS close comes first (left).
   protected readonly closeButton = `${this.base} hover:text-primary-foreground hover:before:bg-destructive in-data-[platform=darwin]:-order-1`;

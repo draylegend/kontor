@@ -3,11 +3,26 @@
 // and Linux on the right (minimize, maximize, close). A double click on the bar maximizes or
 // restores, as on every system; not on the buttons (a fast second click there stays a click).
 // The buttons look the same on every system and fill the bar's height up to the window edge, so
-// the mouse thrown into the corner of a maximized window still hits close (Fitts's law).
+// the mouse thrown into the corner of a maximized window still hits close (Fitts's law); the hover
+// is drawn inset with rounded corners. Icons: Tabler (MIT), outline, round caps and joins, as CSS
+// masks so they take the text colour. Imported through Vite (`?url`; inlined, being small): it does
+// not resolve `url()` in component styles.
 
 import { Component, inject, resource } from '@angular/core';
+import copy from '@tabler/icons/outline/copy.svg?url';
+import minus from '@tabler/icons/outline/minus.svg?url';
+import square from '@tabler/icons/outline/square.svg?url';
+import close from '@tabler/icons/outline/x.svg?url';
 
 import { WINDOW_CONTROLS } from './window-controls.ts';
+
+const mask = (url: string): string => `url("${url}")`;
+const ICONS = {
+  close: mask(close),
+  copy: mask(copy),
+  minus: mask(minus),
+  square: mask(square),
+} as const;
 
 @Component({
   selector: 'k-title-bar',
@@ -48,20 +63,30 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
       display: flex;
       justify-content: center;
       padding: 0;
+      position: relative;
       width: 2.875rem;
     }
-    button:hover {
+    button::before {
+      border-radius: var(--ui-radius);
+      content: '';
+      inset: 0.25rem 0.125rem;
+      position: absolute;
+    }
+    button:hover::before {
       background: var(--ui-muted);
     }
-    button[data-action='close']:hover {
+    button[data-action='close']:hover::before {
       background: var(--ui-destructive);
+    }
+    button[data-action='close']:hover {
       color: var(--ui-primary-foreground);
     }
-    svg {
-      fill: none;
-      height: 0.625rem;
-      stroke: currentColor;
-      width: 0.625rem;
+    i {
+      background: currentColor;
+      height: 1rem;
+      mask: var(--icon) center / contain no-repeat;
+      position: relative;
+      width: 1rem;
     }
   `,
   template: `
@@ -73,7 +98,7 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
         aria-label="Minimize"
         (click)="controls.minimize()"
       >
-        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5.5h10" /></svg>
+        <i aria-hidden="true" [style.--icon]="icons.minus"></i>
       </button>
       <button
         type="button"
@@ -82,21 +107,20 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
         (click)="controls.toggleMaximize()"
       >
         @if (controls.maximized()) {
-          <svg viewBox="0 0 10 10" aria-hidden="true">
-            <path d="M2.5 2.5V.5h7v7h-2M.5 2.5h7v7h-7z" />
-          </svg>
+          <i aria-hidden="true" [style.--icon]="icons.copy"></i>
         } @else {
-          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M.5.5h9v9h-9z" /></svg>
+          <i aria-hidden="true" [style.--icon]="icons.square"></i>
         }
       </button>
       <button type="button" data-action="close" aria-label="Close" (click)="controls.close()">
-        <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" /></svg>
+        <i aria-hidden="true" [style.--icon]="icons.close"></i>
       </button>
     </div>
   `,
 })
 export class TitleBar {
   protected readonly controls = inject(WINDOW_CONTROLS);
+  protected readonly icons = ICONS;
   // The main process's `process.platform`; the buttons sit on the right until it answers.
   protected readonly platform = resource({ loader: () => this.controls.platform() });
 }

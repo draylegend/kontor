@@ -1,6 +1,7 @@
-import { BrowserWindow, Updater } from 'electrobun/main';
+import { BrowserView, BrowserWindow, Updater } from 'electrobun/main';
 
 import { DEV_SERVER_URL } from './dev-server.ts';
+import type { WindowSchema } from './window-schema.ts';
 
 const WIDTH = 1200;
 const HEIGHT = 800;
@@ -40,9 +41,39 @@ const mainViewUrl = async (): Promise<string> => {
   return BUILT_URL;
 };
 
+// The page draws its own title bar and drives the window through these requests (window-schema.ts).
+const rpc = BrowserView.defineRPC<WindowSchema>({
+  handlers: {
+    requests: {
+      close: () => {
+        window.close();
+      },
+      minimize: () => {
+        window.minimize();
+      },
+      platform: () => process.platform,
+      toggleMaximize: () => {
+        if (window.isMaximized()) {
+          window.unmaximize();
+        } else {
+          window.maximize();
+        }
+      },
+    },
+  },
+});
+
 const window = new BrowserWindow({
   frame: { height: HEIGHT, width: WIDTH },
+  rpc,
   title: 'Kontor',
+  // No system title bar; unlike `hidden`, Windows and Linux keep the resize handles (Electrobun
+  // BrowserWindow.ts, titleBarStyle).
+  titleBarStyle: 'hiddenInset',
   url: await mainViewUrl(),
+});
+// Also covers maximizing by the system (a double click, snapping), not only by the page.
+window.on('resize', () => {
+  rpc.send.maximized(window.isMaximized());
 });
 window.activate();

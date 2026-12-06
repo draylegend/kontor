@@ -13,7 +13,8 @@
     // TypeScript 7. Same mapping as there, as patterns.
     "paths": {
       "electrobun/main": ["../../../.hutch/devkit/api/sdks/main/index.ts"],
-      "electrobun/main/*": ["../../../.hutch/devkit/api/sdks/main/entries/*.ts"]
+      "electrobun/main/*": ["../../../.hutch/devkit/api/sdks/main/entries/*.ts"],
+      "electrobun/rpc": ["../../../.hutch/devkit/api/sdks/main/entries/rpc.ts"]
     }
   }
 }

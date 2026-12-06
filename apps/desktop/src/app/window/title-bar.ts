@@ -16,12 +16,20 @@ import close from '@tabler/icons/outline/x.svg?url';
 
 import { WINDOW_CONTROLS } from './window-controls.ts';
 
-const mask = (url: string): string => `url("${url}")`;
+// Tabler draws on a 24 grid at different widths (minus 14, square and copy 18, x 12): each icon is
+// scaled to the minus's 14 so the buttons look the same size; the stroke scales with it.
+const WIDTH = 14;
+const SQUARE_WIDTH = 18;
+const X_WIDTH = 12;
+const icon = (url: string, width: number): { readonly mask: string; readonly scale: number } => ({
+  mask: `url("${url}")`,
+  scale: WIDTH / width,
+});
 const ICONS = {
-  close: mask(close),
-  copy: mask(copy),
-  minus: mask(minus),
-  square: mask(square),
+  close: icon(close, X_WIDTH),
+  copy: icon(copy, SQUARE_WIDTH),
+  minus: icon(minus, WIDTH),
+  square: icon(square, SQUARE_WIDTH),
 } as const;
 
 @Component({
@@ -98,7 +106,11 @@ const ICONS = {
         aria-label="Minimize"
         (click)="controls.minimize()"
       >
-        <i aria-hidden="true" [style.--icon]="icons.minus"></i>
+        <i
+          aria-hidden="true"
+          [style.--icon]="icons.minus.mask"
+          [style.scale]="icons.minus.scale"
+        ></i>
       </button>
       <button
         type="button"
@@ -107,13 +119,25 @@ const ICONS = {
         (click)="controls.toggleMaximize()"
       >
         @if (controls.maximized()) {
-          <i aria-hidden="true" [style.--icon]="icons.copy"></i>
+          <i
+            aria-hidden="true"
+            [style.--icon]="icons.copy.mask"
+            [style.scale]="icons.copy.scale"
+          ></i>
         } @else {
-          <i aria-hidden="true" [style.--icon]="icons.square"></i>
+          <i
+            aria-hidden="true"
+            [style.--icon]="icons.square.mask"
+            [style.scale]="icons.square.scale"
+          ></i>
         }
       </button>
       <button type="button" data-action="close" aria-label="Close" (click)="controls.close()">
-        <i aria-hidden="true" [style.--icon]="icons.close"></i>
+        <i
+          aria-hidden="true"
+          [style.--icon]="icons.close.mask"
+          [style.scale]="icons.close.scale"
+        ></i>
       </button>
     </div>
   `,

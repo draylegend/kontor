@@ -4,7 +4,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, normalize } from 'node:path';
 
 import { $ } from 'bun';
 
@@ -115,5 +115,6 @@ test.each(
   ),
 )('%s', (_name, index, expected) => {
   const file = join(dir, `${index}.ts`);
-  expect(found.filter(item => item.filename === file)).toHaveLength(expected);
+  // `normalize`: oxlint reports Windows paths with `/`, `join` with `\`.
+  expect(found.filter(item => normalize(item.filename) === file)).toHaveLength(expected);
 });

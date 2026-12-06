@@ -2,23 +2,16 @@
 // temporary repo and runs the rule there as a separate process (rules call process.exit).
 
 import { mkdtemp, rm } from 'node:fs/promises';
-import { devNull, tmpdir } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { $ } from 'bun';
 
-// Isolated from the developer's git config (AGENTS.md: never require or change it) and from the
-// repo whose hook runs the tests: Git exports GIT_INDEX_FILE, GIT_DIR etc. to hooks, and passing them
-// on made the temp repo's `git add` overwrite the committing repo's index.
-const GIT_ENV = {
-  ...Object.fromEntries(
-    Object.entries(Bun.env).filter(
-      ([name]: readonly [string, unknown]) => !name.startsWith('GIT_'),
-    ),
-  ),
-  GIT_CONFIG_GLOBAL: devNull,
-  GIT_CONFIG_NOSYSTEM: '1',
-};
+// Isolated from the repo whose hook runs the tests: Git exports GIT_INDEX_FILE, GIT_DIR etc. to
+// hooks, and passing them on made the temp repo's `git add` overwrite the committing repo's index.
+const ENV = Object.fromEntries(
+  Object.entries(Bun.env).filter(([name]: readonly [string, unknown]) => !name.startsWith('GIT_')),
+);
 // Scripts are given relative to the project root, two levels above this file.
 const ROOT = join(import.meta.dir, '..', '..');
 // Decimal: oxfmt lowercases hex digits, oxlint (number-literal-case) wants them uppercase.
@@ -48,13 +41,23 @@ interface Repo extends AsyncDisposable {
  * @returns The repo and helpers bound to it.
  */
 const createRepo = async (): Promise<Repo> => {
-  const dir = await mkdtemp(join(tmpdir(), 'rules-'));
+  const temp = await mkdtemp(join(tmpdir(), 'rules-'));
+  const dir = join(temp, 'repo');
+  // Isolated from the developer's git config (AGENTS.md: never require or change it) by an empty
+  // global config next to the repo: a plain file, the same on every OS. Not the null device:
+  // `devNull` (`\\.\nul` on Windows) is rejected by Git for Windows 2.55 ("Invalid argument"),
+  // `NUL` broke in 2.56.0 (git-for-windows/git#6449), and `/dev/null` works on Windows only
+  // through Git for Windows' own mapping (compat/mingw.c).
+  const globalConfig = join(temp, 'gitconfig');
+  await Bun.write(globalConfig, '');
+  const gitEnv = { ...ENV, GIT_CONFIG_GLOBAL: globalConfig, GIT_CONFIG_NOSYSTEM: '1' };
   const git = async (...args: readonly string[]): Promise<void> => {
-    await $`git ${args}`.cwd(dir).env(GIT_ENV).quiet();
+    await $`git ${args}`.cwd(dir).env(gitEnv).quiet();
   };
-  await git('init', '-q');
+  // Creates `dir`, so it runs outside it.
+  await $`git init -q ${dir}`.cwd(temp).env(gitEnv).quiet();
   return {
-    [Symbol.asyncDispose]: () => rm(dir, { force: true, recursive: true }),
+    [Symbol.asyncDispose]: () => rm(temp, { force: true, recursive: true }),
     dir,
     git,
     run: async (script, args = [], env = {}) => {
@@ -63,7 +66,7 @@ const createRepo = async (): Promise<Repo> => {
       // `nothrow`: a failing rule (exit code 1) is what many tests expect.
       const result = await $`bun ${path} ${args}`
         .cwd(dir)
-        .env({ ...GIT_ENV, ...env })
+        .env({ ...gitEnv, ...env })
         .nothrow()
         .quiet();
       return { code: result.exitCode, stderr: result.stderr.toString() };

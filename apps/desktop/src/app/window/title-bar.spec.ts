@@ -48,3 +48,10 @@ test('sends each button as a request', async () => {
   }
   expect(calls).toStrictEqual(['minimize', 'toggleMaximize', 'close']);
 });
+
+test('maximizes or restores on a double click on the bar, not on its buttons', async () => {
+  const { calls, root } = await render('linux');
+  root.querySelector('button')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  root.querySelector('span')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  expect(calls).toStrictEqual(['toggleMaximize']);
+});

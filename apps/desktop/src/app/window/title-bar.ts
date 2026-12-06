@@ -1,6 +1,7 @@
 // The window's title bar (the system one is hidden, main/index.ts): it moves the window and holds
 // its buttons, placed as the system does: macOS on the left (close, minimize, maximize), Windows
-// and Linux on the right (minimize, maximize, close).
+// and Linux on the right (minimize, maximize, close). A double click on the bar maximizes or
+// restores, as on every system; not on the buttons (a fast second click there stays a click).
 
 import { Component, inject, resource } from '@angular/core';
 
@@ -9,7 +10,11 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
 @Component({
   selector: 'k-title-bar',
   // Electrobun's drag regions (its preload): the bar moves the window, its buttons stay clickable.
-  host: { '[attr.data-platform]': 'platform.value()', class: 'electrobun-webkit-app-region-drag' },
+  host: {
+    '(dblclick)': 'controls.toggleMaximize()',
+    '[attr.data-platform]': 'platform.value()',
+    class: 'electrobun-webkit-app-region-drag',
+  },
   styles: `
     :host {
       align-items: center;
@@ -53,7 +58,7 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
   `,
   template: `
     <span>Kontor</span>
-    <div class="electrobun-webkit-app-region-no-drag">
+    <div class="electrobun-webkit-app-region-no-drag" (dblclick)="$event.stopPropagation()">
       <button
         type="button"
         data-action="minimize"

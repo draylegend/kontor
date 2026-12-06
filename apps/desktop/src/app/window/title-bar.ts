@@ -18,71 +18,17 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
   host: {
     '(dblclick)': 'controls.toggleMaximize()',
     '[attr.data-platform]': 'platform.value()',
-    class: 'electrobun-webkit-app-region-drag',
+    class:
+      'electrobun-webkit-app-region-drag flex h-9 items-stretch border-b border-border select-none data-[platform=darwin]:flex-row-reverse',
   },
   imports: [Icon],
-  styles: `
-    :host {
-      align-items: stretch;
-      border-block-end: 1px solid var(--ui-border);
-      display: flex;
-      height: 2.25rem;
-      user-select: none;
-    }
-    :host([data-platform='darwin']) {
-      flex-direction: row-reverse;
-    }
-    span {
-      align-self: center;
-      flex: 1;
-      font-weight: 600;
-      text-align: center;
-    }
-    div {
-      display: flex;
-    }
-    :host([data-platform='darwin']) [data-action='close'] {
-      order: -1;
-    }
-    button {
-      align-items: center;
-      background: none;
-      border: 0;
-      color: inherit;
-      display: flex;
-      justify-content: center;
-      padding: 0;
-      position: relative;
-      width: 2.875rem;
-    }
-    button::before {
-      border-radius: var(--ui-radius);
-      content: '';
-      inset: 0.25rem 0.125rem;
-      position: absolute;
-    }
-    button:hover::before {
-      background: var(--ui-muted);
-    }
-    button[data-action='close']:hover::before {
-      background: var(--ui-destructive);
-    }
-    button[data-action='close']:hover {
-      color: var(--ui-primary-foreground);
-    }
-    svg {
-      height: 0.75rem;
-      position: relative;
-      stroke-width: 2.5;
-      width: 0.75rem;
-    }
-  `,
   template: `
-    <span>Kontor</span>
-    <div class="electrobun-webkit-app-region-no-drag" (dblclick)="$event.stopPropagation()">
+    <span class="flex-1 self-center text-center font-semibold">Kontor</span>
+    <div class="electrobun-webkit-app-region-no-drag flex" (dblclick)="$event.stopPropagation()">
       <button
         type="button"
         data-action="minimize"
+        [class]="button"
         aria-label="Minimize"
         (click)="controls.minimize()"
       >
@@ -91,6 +37,7 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
       <button
         type="button"
         data-action="maximize"
+        [class]="button"
         [attr.aria-label]="controls.maximized() ? 'Restore' : 'Maximize'"
         (click)="controls.toggleMaximize()"
       >
@@ -100,7 +47,13 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
           <svg [kIcon]="icons.square"></svg>
         }
       </button>
-      <button type="button" data-action="close" aria-label="Close" (click)="controls.close()">
+      <button
+        type="button"
+        data-action="close"
+        [class]="closeButton"
+        aria-label="Close"
+        (click)="controls.close()"
+      >
         <svg [kIcon]="icons.cross"></svg>
       </button>
     </div>
@@ -109,6 +62,11 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
 export class TitleBar {
   protected readonly controls = inject(WINDOW_CONTROLS);
   protected readonly icons = { copy, cross, minus, square };
+  // The hover is a rounded ::before inset in the button; the icon sits above it (relative).
+  protected readonly button =
+    'relative flex w-11.5 items-center justify-center text-[0.75rem] [--icon-stroke:2.5] *:relative before:absolute before:inset-x-0.5 before:inset-y-1 before:rounded-md hover:before:bg-muted';
+  // On macOS close comes first (left).
+  protected readonly closeButton = `${this.button} hover:text-primary-foreground hover:before:bg-destructive in-data-[platform=darwin]:-order-1`;
   // The main process's `process.platform`; the buttons sit on the right until it answers.
   protected readonly platform = resource({ loader: () => this.controls.platform() });
 }

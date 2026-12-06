@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "command": "bun \"${CLAUDE_PROJECT_DIR}/.claude/hooks/user-prompt-submit.ts\"",
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

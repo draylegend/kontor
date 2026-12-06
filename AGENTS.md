@@ -23,7 +23,7 @@ Read [README.md](README.md) first.
 
 - English only, everywhere: files, names, comments, commits. Enforced: moon task `ascii` (non-ASCII fails).
 - No guesses:
-  - Check first, answer second: run the command, read the source or the official docs before the answer, not after a follow-up question; state how it was verified (command, its output, doc link).
+  - Every question is researched first and answered second, no exceptions (advice and "how is it best" included): official docs, web search, the source, the repo, a command or a build, before the answer, not after a follow-up question; the answer lists its sources (command, its output, doc link). Repeated with every prompt by `.claude/hooks/user-prompt-submit.ts`.
   - Never answer from training data or memory about versions, features, options or support: these change.
   - Risks and counter-arguments are checked and named in the same answer, unasked.
   - What cannot be checked is marked as unverified, with what would check it.

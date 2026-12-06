@@ -5,9 +5,9 @@
   // another environment (Bun, no DOM) with its own tsconfig.
   "exclude": ["main"],
   "compilerOptions": {
-    // Runs in a browser window: DOM types; Vite's, for asset imports (`?url`).
+    // Runs in a browser window: DOM types.
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": ["vite/client"],
+    "types": [],
     // Not for this code: the SDK sources join this program, and one view SDK function lacks a return
     // on one path (`.hutch/devkit/api/browser/index.ts`, Electrobun 2.0.8), as in main/tsconfig.json.
     "noImplicitReturns": false,

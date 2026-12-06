@@ -4,33 +4,13 @@
 // restores, as on every system; not on the buttons (a fast second click there stays a click).
 // The buttons look the same on every system and fill the bar's height up to the window edge, so
 // the mouse thrown into the corner of a maximized window still hits close (Fitts's law); the hover
-// is drawn inset with rounded corners. Icons: Tabler (MIT), outline, round caps and joins, as CSS
-// masks so they take the text colour. Imported through Vite (`?url`; inlined, being small): it does
-// not resolve `url()` in component styles.
+// is drawn inset with rounded corners. Own icons on one 12 grid: same width, same stroke, round caps,
+// joins and corners; an icon set draws them at different widths, and scaling evens the size but not
+// the stroke.
 
 import { Component, inject, resource } from '@angular/core';
-import copy from '@tabler/icons/outline/copy.svg?url';
-import minus from '@tabler/icons/outline/minus.svg?url';
-import square from '@tabler/icons/outline/square.svg?url';
-import close from '@tabler/icons/outline/x.svg?url';
 
 import { WINDOW_CONTROLS } from './window-controls.ts';
-
-// Tabler draws on a 24 grid at different widths (minus 14, square and copy 18, x 12): each icon is
-// scaled to the minus's 14 so the buttons look the same size; the stroke scales with it.
-const WIDTH = 14;
-const SQUARE_WIDTH = 18;
-const X_WIDTH = 12;
-const icon = (url: string, width: number): { readonly mask: string; readonly scale: number } => ({
-  mask: `url("${url}")`,
-  scale: WIDTH / width,
-});
-const ICONS = {
-  close: icon(close, X_WIDTH),
-  copy: icon(copy, SQUARE_WIDTH),
-  minus: icon(minus, WIDTH),
-  square: icon(square, SQUARE_WIDTH),
-} as const;
 
 @Component({
   selector: 'k-title-bar',
@@ -89,12 +69,15 @@ const ICONS = {
     button[data-action='close']:hover {
       color: var(--ui-primary-foreground);
     }
-    i {
-      background: currentColor;
-      height: 1rem;
-      mask: var(--icon) center / contain no-repeat;
+    svg {
+      fill: none;
+      height: 0.75rem;
       position: relative;
-      width: 1rem;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: 1.25;
+      width: 0.75rem;
     }
   `,
   template: `
@@ -106,11 +89,7 @@ const ICONS = {
         aria-label="Minimize"
         (click)="controls.minimize()"
       >
-        <i
-          aria-hidden="true"
-          [style.--icon]="icons.minus.mask"
-          [style.scale]="icons.minus.scale"
-        ></i>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg>
       </button>
       <button
         type="button"
@@ -119,32 +98,24 @@ const ICONS = {
         (click)="controls.toggleMaximize()"
       >
         @if (controls.maximized()) {
-          <i
-            aria-hidden="true"
-            [style.--icon]="icons.copy.mask"
-            [style.scale]="icons.copy.scale"
-          ></i>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2" y="4" width="6" height="6" rx="1.25" />
+            <path d="M4 4v-.5A1.5 1.5 0 0 1 5.5 2h3A1.5 1.5 0 0 1 10 3.5v3A1.5 1.5 0 0 1 8.5 8H8" />
+          </svg>
         } @else {
-          <i
-            aria-hidden="true"
-            [style.--icon]="icons.square.mask"
-            [style.scale]="icons.square.scale"
-          ></i>
+          <svg viewBox="0 0 12 12" aria-hidden="true">
+            <rect x="2" y="2" width="8" height="8" rx="1.5" />
+          </svg>
         }
       </button>
       <button type="button" data-action="close" aria-label="Close" (click)="controls.close()">
-        <i
-          aria-hidden="true"
-          [style.--icon]="icons.close.mask"
-          [style.scale]="icons.close.scale"
-        ></i>
+        <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7m0-7l-7 7" /></svg>
       </button>
     </div>
   `,
 })
 export class TitleBar {
   protected readonly controls = inject(WINDOW_CONTROLS);
-  protected readonly icons = ICONS;
   // The main process's `process.platform`; the buttons sit on the right until it answers.
   protected readonly platform = resource({ loader: () => this.controls.platform() });
 }

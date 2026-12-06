@@ -63,10 +63,13 @@ export class TitleBar {
   protected readonly controls = inject(WINDOW_CONTROLS);
   protected readonly icons = { copy, cross, minus, square };
   // The hover is a rounded ::before inset in the button; the icon sits above it (relative).
-  protected readonly button =
-    'relative flex w-11.5 items-center justify-center text-[0.75rem] [--icon-stroke:2.5] *:relative before:absolute before:inset-x-0.5 before:inset-y-1 before:rounded-md hover:before:bg-muted';
+  // Each button gets one hover colour only: of two `hover:before:bg-*`, the one Tailwind emits later
+  // wins, whatever the order in the class list.
+  private readonly base =
+    'relative flex w-11.5 items-center justify-center text-[0.75rem] [--icon-stroke:2.5] *:relative before:absolute before:inset-x-0.5 before:inset-y-1 before:rounded-md';
+  protected readonly button = `${this.base} hover:before:bg-muted`;
   // On macOS close comes first (left).
-  protected readonly closeButton = `${this.button} hover:text-primary-foreground hover:before:bg-destructive in-data-[platform=darwin]:-order-1`;
+  protected readonly closeButton = `${this.base} hover:text-primary-foreground hover:before:bg-destructive in-data-[platform=darwin]:-order-1`;
   // The main process's `process.platform`; the buttons sit on the right until it answers.
   protected readonly platform = resource({ loader: () => this.controls.platform() });
 }

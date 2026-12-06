@@ -64,3 +64,21 @@ test('turns maximize into restore while the window is maximized', async () => {
     'Restore',
   );
 });
+
+// Two hover backgrounds on one button: the one Tailwind emits later wins, not the one listed last.
+test('gives each button one hover background', async () => {
+  const { root } = await render('linux');
+  const actions = ['minimize', 'maximize', 'close'];
+  const hovers = actions.map(
+    action =>
+      root
+        .querySelector(`[data-action="${action}"]`)
+        ?.className.match(/hover:before:bg-\S+/gu)
+        ?.join(' ') ?? '',
+  );
+  expect(hovers).toStrictEqual([
+    'hover:before:bg-muted',
+    'hover:before:bg-muted',
+    'hover:before:bg-destructive',
+  ]);
+});

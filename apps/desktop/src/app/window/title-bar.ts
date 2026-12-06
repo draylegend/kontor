@@ -61,6 +61,8 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
 })
 export class TitleBar {
   protected readonly controls = inject(WINDOW_CONTROLS);
+  // Named imports, not `import * as icons`: the whole namespace as a value keeps every icon of
+  // `@kontor/icons` in the bundle (checked in the build); named, only these four.
   protected readonly icons = { copy, cross, minus, square };
   // The hover is a rounded ::before inset in the button; the icon sits above it (relative).
   // Each button gets one hover colour only: of two `hover:before:bg-*`, the one Tailwind emits later

@@ -1,0 +1,53 @@
+# Local Sp00ky stack for `spky dev`. Name and services are fixed by the CLI: it uses
+# `docker-compose.<mode>.yml` when present and starts `surrealdb` and `aspire-dashboard` first
+# (sp00ky apps/cli/src/dev.rs). Without this file the CLI bind-mounts `.sp00ky/` from the
+# project folder, which a WSL2 Docker on drive C: does not let non-root containers chmod
+# (SurrealDB fails "WAL error ... Operation not permitted"); named volumes avoid that.
+# Settings mirror the CLI's own `docker run` for singlenode; latest releases.
+
+name: sp00ky-dev
+
+services:
+  surrealdb:
+    image: surrealdb/surrealdb:v4.0.2
+    ports: ['8666:8000']
+    environment:
+      SURREAL_USER: root
+      SURREAL_PASS: root
+      SURREAL_LOG: info
+    command:
+      [start, --bind, '0.0.0.0:8000', --allow-all, --user, root, --pass, root, 'surrealkv:/data']
+    volumes: ['surrealdb:/data']
+
+  ssp:
+    image: mono424/spooky-ssp:1.0.0-beta.14
+    depends_on: [surrealdb]
+    ports: ['8667:8667']
+    environment:
+      RUST_LOG: info
+      SPKY_DB_URL: http://surrealdb:8000
+      SPKY_DB_WS: ws://surrealdb:8000
+      SPKY_DB_NS: main
+      SPKY_DB_NAME: main
+      SPKY_DB_USER: root
+      SPKY_DB_PASS: root
+      # Dev-only secret, the CLI's own default; SurrealDB events call the SSP with it.
+      SPKY_AUTH_SECRET: mysecret
+      SPKY_JOB_CONFIG: '[]'
+      SPKY_SSP_REF_MODE: dedicated
+      # On for the spike, which has no sign-in yet (Sp00ky's `anonymousLiveQueries`).
+      SPKY_SSP_ANON_LIVE_QUERIES: '1'
+      SPKY_LOG_FORMAT: compact
+      SPKY_BUCKET_DIR: /data/buckets
+    volumes: ['ssp:/data']
+
+  # Required by the CLI in singlenode mode: the OpenTelemetry dashboard, http://localhost:18888.
+  aspire-dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
+    ports: ['18888:18888']
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: 'true'
+
+volumes:
+  surrealdb:
+  ssp:

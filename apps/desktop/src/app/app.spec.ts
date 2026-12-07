@@ -18,6 +18,7 @@ const render = async (url: string): Promise<HTMLElement> => {
         provide: WINDOW_CONTROLS,
         useValue: {
           close: () => Promise.resolve(),
+          desktop: true,
           maximized: signal(false),
           minimize: () => Promise.resolve(),
           platform: () => Promise.resolve('linux'),

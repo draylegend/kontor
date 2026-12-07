@@ -24,39 +24,42 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
   imports: [Icon],
   template: `
     <span class="flex-1 self-center text-center font-semibold">Kontor</span>
-    <div class="electrobun-webkit-app-region-no-drag flex" (dblclick)="$event.stopPropagation()">
-      <button
-        type="button"
-        data-action="minimize"
-        [class]="button"
-        aria-label="Minimize"
-        (click)="controls.minimize()"
-      >
-        <svg kIcon="minus"></svg>
-      </button>
-      <button
-        type="button"
-        data-action="maximize"
-        [class]="button"
-        [attr.aria-label]="controls.maximized() ? 'Restore' : 'Maximize'"
-        (click)="controls.toggleMaximize()"
-      >
-        @if (controls.maximized()) {
-          <svg kIcon="copy"></svg>
-        } @else {
-          <svg kIcon="square"></svg>
-        }
-      </button>
-      <button
-        type="button"
-        data-action="close"
-        [class]="closeButton"
-        aria-label="Close"
-        (click)="controls.close()"
-      >
-        <svg kIcon="cross"></svg>
-      </button>
-    </div>
+    <!-- The web version has no window of its own to drive (window-controls.ts). -->
+    @if (controls.desktop) {
+      <div class="electrobun-webkit-app-region-no-drag flex" (dblclick)="$event.stopPropagation()">
+        <button
+          type="button"
+          data-action="minimize"
+          [class]="button"
+          aria-label="Minimize"
+          (click)="controls.minimize()"
+        >
+          <svg kIcon="minus"></svg>
+        </button>
+        <button
+          type="button"
+          data-action="maximize"
+          [class]="button"
+          [attr.aria-label]="controls.maximized() ? 'Restore' : 'Maximize'"
+          (click)="controls.toggleMaximize()"
+        >
+          @if (controls.maximized()) {
+            <svg kIcon="copy"></svg>
+          } @else {
+            <svg kIcon="square"></svg>
+          }
+        </button>
+        <button
+          type="button"
+          data-action="close"
+          [class]="closeButton"
+          aria-label="Close"
+          (click)="controls.close()"
+        >
+          <svg kIcon="cross"></svg>
+        </button>
+      </div>
+    }
   `,
 })
 export class TitleBar {

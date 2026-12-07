@@ -63,7 +63,7 @@
       "options": { "runFromWorkspaceRoot": true },
       "preset": "server",
     },
-    // The window on the Vite dev server: UI changes show at once (main/index.ts). `--watch`: a main
+    // The window on the Vite dev server: UI changes show without a rebuild (main/index.ts; on Windows after a page reload, AGENTS.md). `--watch`: a main
     // process change rebuilds the app; on Windows it waits until the window is closed, then reopens it.
     "desktop": {
       "command": "bun run electrobun dev --watch",

@@ -4,5 +4,10 @@
   "projects": { "workspace": ".", "desktop": "apps/desktop" },
   // No anonymous usage data and no version check calls: nothing leaves the machine unasked.
   "telemetry": false,
+  // moon walks input globs (`**/*`) on disk, past `.gitignore` (moon 2.6.6, checked by its trace),
+  // so these `.gitignore` folders are repeated here: a running app holds Hutch lock files
+  // (`.hutch/locks`), which fails hashing (os error 33); Claude Code session worktrees are full
+  // checkouts, with paths past the Windows limit.
+  "hasher": { "ignorePatterns": [".hutch/**", ".claude/worktrees/**"] },
   "vcs": { "defaultBranch": "dev", "provider": "github" },
 }

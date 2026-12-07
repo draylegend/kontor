@@ -2,7 +2,8 @@
   // `**` skips folders starting with a dot; `.claude` holds Claude Code hooks.
   "include": ["**/*.ts", ".claude/**/*.ts"],
   // Each app has its own tsconfig (its environment) and check task.
-  "exclude": ["apps/**", "node_modules", ".hutch", ".cottontail-tmp", "dist"],
+  // `.claude/worktrees`: other checkouts of this repo (Claude Code sessions), checked there.
+  "exclude": ["apps/**", "node_modules", ".hutch", ".cottontail-tmp", "dist", ".claude/worktrees"],
   "compilerOptions": {
     // No DOM here: shared code must not depend on a browser.
     "lib": ["ESNext"],

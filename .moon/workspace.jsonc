@@ -1,7 +1,7 @@
 {
   "$schema": "./cache/schemas/workspace.json",
   // The repo root is project `workspace` (tooling); each app is a project of its own.
-  "projects": { "workspace": ".", "desktop": "apps/desktop" },
+  "projects": { "workspace": ".", "kontor": "apps/kontor" },
   // No anonymous usage data and no version check calls: nothing leaves the machine unasked.
   "telemetry": false,
   // moon walks input globs (`**/*`) on disk, past `.gitignore` (moon 2.6.6, checked by its trace),

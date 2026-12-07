@@ -48,7 +48,7 @@
       "command": "bun run --bun vite build",
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
-      "outputs": ["/dist/apps/desktop"],
+      "outputs": ["/dist/apps/kontor"],
     },
     // The production build in a browser, served by Vite.
     "web-preview": {

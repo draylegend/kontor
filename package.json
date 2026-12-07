@@ -18,11 +18,11 @@
   "scripts": {
     "prepare": "git config core.hooksPath .githooks && moon sync",
     "preinstall": "bun scripts/preinstall.ts",
-    "web": "moon run desktop:web",
-    "web:build": "moon run desktop:build",
-    "web:preview": "moon run desktop:web-preview",
-    "desktop": "moon run desktop:desktop",
-    "desktop:preview": "moon run desktop:desktop-preview",
+    "web": "moon run kontor:web",
+    "web:build": "moon run kontor:build",
+    "web:preview": "moon run kontor:web-preview",
+    "desktop": "moon run kontor:desktop",
+    "desktop:preview": "moon run kontor:desktop-preview",
     "fmt": "moon run :fmt",
     "verify": "moon run :verify"
   },

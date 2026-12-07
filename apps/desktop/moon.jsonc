@@ -4,8 +4,9 @@
     // What a task result depends on: moon reruns a task only when one of these changes, else it
     // replays the cached result. Beyond the app's own files: the root tsconfig.json it extends,
     // and bun.lock, which pins every dependency version (an update of Angular, Vite, Vitest
-    // changes no app file but can break the app). A leading `/` means the workspace root.
-    "sources": ["**/*", "/tsconfig.json", "/bun.lock"],
+    // changes no app file but can break the app), and the icon plugin the build runs
+    // (vite.config.ts). A leading `/` means the workspace root.
+    "sources": ["**/*", "/tsconfig.json", "/bun.lock", "/scripts/icons/**/*"],
   },
   // Electrobun runs through Hutch, which downloads itself, its Bun and the Electrobun SDK. They go to
   // HUTCH_HOME (default ~/.hutch), here a cache in the root node_modules: nothing in the user home.
@@ -21,6 +22,16 @@
       "command": "bun run tsrs -p main/tsconfig.json",
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
+    },
+    // The icon list matches the code (scripts/icons/unused.ts); `fmt` fixes it, before the
+    // workspace's `fmt` formats the result (root moon.jsonc).
+    "icons": {
+      "command": "bun ../../scripts/icons/unused.ts src/app/icons/icons.ts src",
+      "inputs": ["@group(sources)"],
+    },
+    "fmt": {
+      "command": "bun ../../scripts/icons/unused.ts src/app/icons/icons.ts src --fix",
+      "options": { "cache": false },
     },
     // The page imports the Electrobun SDK too (electrobun/view, electrobun/rpc): it needs `prepare`.
     "check": {
@@ -58,6 +69,9 @@
       "inputs": ["@group(sources)"],
     },
     // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).
-    "verify": { "deps": ["check", "check-main", "build", "test"], "inputs": ["@group(sources)"] },
+    "verify": {
+      "deps": ["check", "check-main", "icons", "build", "test"],
+      "inputs": ["@group(sources)"],
+    },
   },
 }

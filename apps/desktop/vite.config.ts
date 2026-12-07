@@ -5,7 +5,10 @@ import tailwindcss from '@tailwindcss/vite';
 import type { ViteUserConfig } from 'vitest/config';
 
 import { electrobunViteAliases } from '../../.hutch/devkit/api/config/electrobun-vite.ts';
+import { iconPlugin } from '../../scripts/icons/plugin.ts';
 import { DEV_SERVER_PORT } from './main/dev-server.ts';
+
+const ICONS = join(import.meta.dirname, 'src/app/icons');
 
 export default {
   // Relative asset URLs: Electrobun serves the build from `views://mainview/`, not from `/`.
@@ -15,7 +18,16 @@ export default {
   cacheDir: '../../node_modules/.vite/apps/desktop',
   // One type checker for the whole repo: tsrs (TypeScript 7), as in the root `check` task.
   // Tailwind finds its classes in every source file, inline templates in `.ts` included.
-  plugins: [ngp({ typeChecker: 'tsrs' }), tailwindcss()],
+  // Icons are bundled where they are named (scripts/icons/plugin.ts), in tests too.
+  plugins: [
+    ngp({ typeChecker: 'tsrs' }),
+    iconPlugin({
+      list: join(ICONS, 'icons.ts'),
+      registry: join(ICONS, 'registry.ts'),
+      source: join(import.meta.dirname, 'src'),
+    }),
+    tailwindcss(),
+  ],
   // `electrobun/...` from the SDK Hutch projects (moon task desktop:prepare), as Electrobun's docs
   // say for external bundlers (guides/project-ownership). `tsconfigPaths`: the app's own import
   // paths (`@kontor/icons`) come from its tsconfig, one place.

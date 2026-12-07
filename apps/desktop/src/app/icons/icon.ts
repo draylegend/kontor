@@ -5,7 +5,10 @@
 // SVG presentation attributes, not styles: they have specificity 0, so any class on the <svg>
 // (a Tailwind utility too) overrides them (developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute).
 
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
+
+import type { IconName } from './icons.ts';
+import { PATHS } from './registry.ts';
 
 @Component({
   selector: 'svg[kIcon]',
@@ -22,10 +25,19 @@ import { Component, input } from '@angular/core';
     viewBox: '0 0 24 24',
     width: '1em',
   },
-  template: `<svg:path [attr.d]="kIcon()" />`,
+  template: `<svg:path [attr.d]="path()" />`,
 })
 export class Icon {
-  // The icon: its path data on the 24 grid (one `d` holds all its shapes), one file per icon, so a
-  // bundle holds only the icons it imports.
-  readonly kIcon = input.required<string>();
+  // The icon by name (`kIcon="minus"`): a misspelled name fails the template type check.
+  readonly kIcon = input.required<IconName>();
+  // Registered before this renders, so drawn at once (no async load). Missing only when the name
+  // never appears as a quoted literal in the app's code, e.g. read from data: fail loudly.
+  protected readonly path = computed(() => {
+    const name = this.kIcon();
+    const path = PATHS.get(name);
+    if (path === undefined) {
+      throw new Error(`icon "${name}" is not bundled: name it as a quoted literal in the code`);
+    }
+    return path;
+  });
 }

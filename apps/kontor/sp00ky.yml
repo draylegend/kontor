@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://sp00ky.cloud/schema/sp00ky.schema.json
+# Sp00ky (local-first sync for SurrealDB): `spky dev` runs SurrealDB and the SSP in Docker.
+mode: singlenode
+schema: ./schema
+buckets: []
+surrealdb:
+  # Latest release; the CLI default is older (v3.1.0-beta.3).
+  version: v4.0.2
+version:
+  dev: newest
+clientTypes:
+  - format: typescript
+    output: ./src/app/schema.gen.ts

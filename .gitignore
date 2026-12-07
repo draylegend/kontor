@@ -42,3 +42,6 @@ dist
 
 # Claude Code session worktrees: full checkouts with their own node_modules
 .claude/worktrees
+
+# Sp00ky: `spky dev` keeps local SurrealDB, SSP and scheduler data in .sp00ky/ of the folder it runs in (run from the root)
+.sp00ky

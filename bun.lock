@@ -39,6 +39,9 @@
     },
   },
   "trustedDependencies": [],
+  "overrides": {
+    "loro-crdt": "1.20.0",
+  },
   "packages": {
     "@angular/common": ["@angular/common@22.3.2", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/core": "22.3.2", "rxjs": "^6.5.3 || ^7.4.0" } }, "sha512-a0HEimiQT3LjgwVlOO9ZJ1sanmhA4PARJGAZe4LgPgJKIt3asUg/Xlz5TiGwJCixPS5yXjeaGPr3OeLg6AMozA=="],
 
@@ -524,7 +527,7 @@
 
     "lightningcss-win32-x64-msvc": ["lightningcss-win32-x64-msvc@1.33.0", "", { "os": "win32", "cpu": "x64" }, "sha512-OlEICDx/Xl0FqSp4bry8zFnCvGpig3Gl4gCquvYwHuqJKEC1+n9NgDniFvqHGmMv1ZkqDJrDqKKSykTDX+ehuA=="],
 
-    "loro-crdt": ["loro-crdt@1.11.0", "", {}, "sha512-dGdyYycSekFC3elAE0qCJMK7Ls6U+bS5p0skApbH3+RkpDpjHxzToj+uqbeFh+iSmIgmpl5VFaUMOcrGa4GRtA=="],
+    "loro-crdt": ["loro-crdt@1.20.0", "", {}, "sha512-YRCl8AkzJlmntAoJLLbVHjAZK48YN13RwI81Fbq0ceMWuxmbg0nRxvOsafbzPjdy1T0j9d+BVcjguTkj1XYzHw=="],
 
     "magic-string": ["magic-string@1.4.3", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-z12OxmaPGE0F4xlpGdjuAUckipLpQlTAuAmyGhNoD7ODpYUzvDfvtxUbjM/jwznyP178oju/KDdyi220wNJ0RQ=="],
 

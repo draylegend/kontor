@@ -9,6 +9,13 @@ test('accepts ASCII text and binary files', async () => {
   expect(code).toBe(0);
 });
 
+test('skips the content of generated code', async () => {
+  await using repo = await createRepo();
+  await repo.stage({ 'a.gen.ts': `// caf${NON_ASCII_CHAR}\n` });
+  const { code } = await repo.run('scripts/rules/ascii.ts');
+  expect(code).toBe(0);
+});
+
 test('rejects non-ASCII content with file and line', async () => {
   await using repo = await createRepo();
   await repo.stage({ 'a.txt': `ok\ncaf${NON_ASCII_CHAR}\n` });

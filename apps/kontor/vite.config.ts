@@ -16,6 +16,19 @@ export default {
   // Generated folders live in the repo root, never inside an app.
   build: { emptyOutDir: true, outDir: '../../dist/apps/kontor' },
   cacheDir: '../../node_modules/.vite/apps/kontor',
+  // Sp00ky and SurrealDB load their workers and .wasm files relative to their own modules;
+  // pre-bundled, they look in the wrong folder (Sp00ky Angular guide).
+  // Their CommonJS dependency (the pino logger) still needs pre-bundling.
+  optimizeDeps: {
+    exclude: [
+      '@spooky-sync/client-angular',
+      '@spooky-sync/core',
+      '@spooky-sync/ssp-wasm',
+      '@surrealdb/wasm',
+      '@surrealdb/wasm-native',
+    ],
+    include: ['@spooky-sync/core > pino'],
+  },
   // One type checker for the whole repo: tsrs (TypeScript 7), as in the root `check` task.
   // Tailwind finds its classes in every source file, inline templates in `.ts` included.
   // Icons are bundled where they are named (scripts/icons/plugin.ts), in tests too.
@@ -44,4 +57,6 @@ export default {
     environment: 'happy-dom',
     setupFiles: ['src/test-setup.ts'],
   },
+  // Sp00ky's workers import modules, so they are bundled as ES modules (Vite's default is IIFE).
+  worker: { format: 'es' },
 } satisfies ViteUserConfig;

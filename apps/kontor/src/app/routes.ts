@@ -15,5 +15,12 @@ export const ROUTES: Routes = [
     path: section.path,
     title: section.label,
   })),
+  {
+    loadComponent: async () => {
+      const { Spike } = await import('./spike.ts');
+      return Spike;
+    },
+    path: 'spike',
+  },
   { path: '**', redirectTo: FIRST?.path ?? '' },
 ];

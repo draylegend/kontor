@@ -9,6 +9,8 @@ export default {
     style: 'error',
     suspicious: 'error',
   },
+  // Generated code (`*.gen.ts`) is not ours to fix; it is rewritten on every run.
+  ignorePatterns: ['**/*.gen.ts'],
   // Own rules (`local/...`); JS plugins are alpha, not covered by semver.
   jsPlugins: ['./scripts/lint/sort-keys.ts'],
   options: {

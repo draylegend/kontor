@@ -8,7 +8,7 @@
 // text's.
 
 import { Component, inject, resource } from '@angular/core';
-import { copy, cross, Icon, minus, square } from '@kontor/icons';
+import { Icon } from '@kontor/icons';
 
 import { WINDOW_CONTROLS } from './window-controls.ts';
 
@@ -32,7 +32,7 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
         aria-label="Minimize"
         (click)="controls.minimize()"
       >
-        <svg [kIcon]="icons.minus"></svg>
+        <svg kIcon="minus"></svg>
       </button>
       <button
         type="button"
@@ -42,9 +42,9 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
         (click)="controls.toggleMaximize()"
       >
         @if (controls.maximized()) {
-          <svg [kIcon]="icons.copy"></svg>
+          <svg kIcon="copy"></svg>
         } @else {
-          <svg [kIcon]="icons.square"></svg>
+          <svg kIcon="square"></svg>
         }
       </button>
       <button
@@ -54,16 +54,13 @@ import { WINDOW_CONTROLS } from './window-controls.ts';
         aria-label="Close"
         (click)="controls.close()"
       >
-        <svg [kIcon]="icons.cross"></svg>
+        <svg kIcon="cross"></svg>
       </button>
     </div>
   `,
 })
 export class TitleBar {
   protected readonly controls = inject(WINDOW_CONTROLS);
-  // Named imports, not `import * as icons`: the whole namespace as a value keeps every icon of
-  // `@kontor/icons` in the bundle (checked in the build); named, only these four.
-  protected readonly icons = { copy, cross, minus, square };
   // The hover is a rounded ::before inset in the button; the icon sits above it (relative).
   // Each button gets one hover colour only: of two `hover:before:bg-*`, the one Tailwind emits later
   // wins, whatever the order in the class list.

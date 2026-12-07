@@ -7,6 +7,20 @@
 
 import { Component, input } from '@angular/core';
 
+import type { IconName } from './icons.ts';
+import { PATHS } from './registry.ts';
+
+// The path from `PATHS`, where the module that names the icon registered it before this renders
+// (how: registry.ts), so drawn at once (no async load). Missing only when the name
+// never appears as a quoted literal in the app's code, e.g. read from data: fail loudly.
+const pathOf = (name: IconName): string => {
+  const path = PATHS.get(name);
+  if (path === undefined) {
+    throw new Error(`icon "${name}" is not bundled: name it as a quoted literal in the code`);
+  }
+  return path;
+};
+
 @Component({
   selector: 'svg[kIcon]',
   // Decorative: a control with an icon only names itself (aria-label).
@@ -25,7 +39,7 @@ import { Component, input } from '@angular/core';
   template: `<svg:path [attr.d]="kIcon()" />`,
 })
 export class Icon {
-  // The icon: its path data on the 24 grid (one `d` holds all its shapes), one file per icon, so a
-  // bundle holds only the icons it imports.
-  readonly kIcon = input.required<string>();
+  // The icon by name (`kIcon="minus"`), read as its path: a misspelled name fails the template
+  // type check (the transform's parameter type).
+  readonly kIcon = input.required({ transform: pathOf });
 }

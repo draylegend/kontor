@@ -1,9 +1,5 @@
-// Re-exports only (`@kontor/icons`): Rolldown then builds just the icons a module imports (lazy
-// barrel optimization, rolldown.rs/in-depth/lazy-barrel-optimization); own code here would load
-// them all.
+// Re-exports only (`@kontor/icons`): Rolldown then builds just what a module imports (lazy barrel
+// optimization, rolldown.rs/in-depth/lazy-barrel-optimization).
 
-export { copy } from './copy.ts';
-export { cross } from './cross.ts';
 export { Icon } from './icon.ts';
-export { minus } from './minus.ts';
-export { square } from './square.ts';
+export type { IconName } from './icons.ts';

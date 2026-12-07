@@ -1,6 +1,6 @@
 // Fails when the icon list does not match the code: an unused icon (no code uses its name) is still
 // active, or a used one is commented out. `--fix` comments them out or back in. Tests do not count:
-// they are not bundled.
+// they are not bundled. Nor are comments (comments.ts).
 // Usage: bun scripts/icons/unused.ts <icon list> <source folder> [--fix]
 
 import { join, resolve } from 'node:path';
@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { Glob } from 'bun';
 
 import { report } from '../rules/report.ts';
+import { withoutComments } from './comments.ts';
 import { markUnused, parseIcons } from './list.ts';
 import { iconUses } from './uses.ts';
 
@@ -27,7 +28,7 @@ const named = new Set<string>();
 for await (const file of new Glob('**/*.ts').scan(source)) {
   const path = join(source, file);
   if (!/\.(?:spec|test)\.ts$/u.test(file) && path !== list) {
-    for (const name of iconUses(await Bun.file(path).text(), names)) {
+    for (const name of iconUses(withoutComments(await Bun.file(path).text()), names)) {
       named.add(name);
     }
   }

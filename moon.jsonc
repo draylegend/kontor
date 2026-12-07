@@ -12,13 +12,14 @@
     // Rules read git state (tracked files), so a cached result could be stale.
     "commands": { "command": "bun scripts/rules/commands.ts", "options": { "cache": false } },
     "ascii": { "command": "bun scripts/rules/ascii.ts", "options": { "cache": false } },
+    "names": { "command": "bun scripts/rules/names.ts", "options": { "cache": false } },
     // Needs fresh advisories from the network on every run.
     "audit": { "command": "bun audit", "options": { "cache": false } },
     // Everything a commit or push must pass; deps run in parallel.
     // Inputs: `--affected` (pre-commit) checks only the targeted task's own inputs, never its deps'
     // (moon 2.6.6 `AffectedTracker::is_task_affected`); without inputs `verify` is never affected.
     "verify": {
-      "deps": ["check", "lint", "fmt-check", "commands", "ascii", "audit", "test"],
+      "deps": ["check", "lint", "fmt-check", "commands", "ascii", "names", "audit", "test"],
       "inputs": ["**/*"],
     },
   },

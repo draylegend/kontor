@@ -7,8 +7,8 @@ const QUOTED = /(?<quote>['"`])(?<word>[A-Za-z]\w*)\k<quote>/gu;
 
 /**
  * Finds the icons a module's source names.
- * @param code The module's source.
- * @param names The icon names to look for.
+ * @param code - The module's source.
+ * @param names - The icon names to look for.
  * @returns The names found, each once, in order of first use.
  */
 export const iconUses = (code: string, names: readonly string[]): string[] => {

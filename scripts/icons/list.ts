@@ -13,7 +13,7 @@ interface IconEntry {
 
 /**
  * Lists the icons of the icon list, the commented-out ones too.
- * @param text The icon list's source.
+ * @param text - The icon list's source.
  * @returns One entry per icon, in file order.
  */
 const parseIcons = (text: string): IconEntry[] => {
@@ -33,8 +33,8 @@ const parseIcons = (text: string): IconEntry[] => {
 
 /**
  * Comments one line of the list out or back in.
- * @param line A line of the icon list.
- * @param named The names found in the app's code.
+ * @param line - A line of the icon list.
+ * @param named - The names found in the app's code.
  * @returns The line, changed when it is an icon whose mark does not match the code.
  */
 const markLine = (line: string, named: readonly string[]): string => {
@@ -49,8 +49,8 @@ const markLine = (line: string, named: readonly string[]): string => {
 
 /**
  * Comments out the unused icons (no code uses their name) and back in the used ones.
- * @param text The icon list's source.
- * @param named The names found in the app's code.
+ * @param text - The icon list's source.
+ * @param named - The names found in the app's code.
  * @returns The new source; the same text when nothing changes.
  */
 const markUnused = (text: string, named: readonly string[]): string =>

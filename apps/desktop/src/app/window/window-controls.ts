@@ -1,6 +1,6 @@
 // The window's own controls, as requests to the main process (main/window-schema.ts). Behind a
-// token, so tests and a plain browser get a stand-in: the Electrobun view SDK needs the window
-// Electrobun opened.
+// token, so tests get a stand-in. The Electrobun view SDK needs the window Electrobun opened; in a
+// plain browser the requests do nothing.
 
 import { InjectionToken, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
@@ -22,6 +22,10 @@ interface WindowControls {
 const connect = async (
   maximized: (value: boolean) => void,
 ): Promise<(request: Request) => Promise<unknown>> => {
+  // A plain browser has no Electrobun window to drive: requests do nothing (platform: '').
+  if (!('__electrobun' in globalThis)) {
+    return () => Promise.resolve('');
+  }
   const { Electroview } = await import('electrobun/view');
   const rpc = Electroview.defineRPC<WindowSchema>({ handlers: { messages: { maximized } } });
   const view = new Electroview({ rpc });

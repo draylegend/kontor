@@ -32,7 +32,7 @@ const TS_MODULE = '[.]ts$';
 
 /**
  * Reads the active icons of a list, on every use, not once: the list changes while the dev server runs.
- * @param list The icon list's path.
+ * @param list - The icon list's path.
  * @returns Each icon's path data by name.
  */
 const readIcons = (list: string): Map<string, string> =>
@@ -44,7 +44,7 @@ const readIcons = (list: string): Map<string, string> =>
 
 /**
  * The Vite plugin that bundles icons where they are named.
- * @param options Where the icon list, the registry and the code live.
+ * @param options - Where the icon list, the registry and the code live.
  * @returns The plugin.
  */
 const iconPlugin = (options: IconPluginOptions): Plugin => {

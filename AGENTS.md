@@ -23,7 +23,7 @@ Read [README.md](README.md) first.
 ## Rules
 
 - English only, everywhere: files, names, comments, commits. Enforced: moon task `ascii` (non-ASCII fails).
-- Words in file and folder names are separated only by hyphens (`title-bar.ts`): no underscores, spaces or camelCase; dots only for the role or format a tool reads (`.spec.ts`, `vite.config.ts`). Enforced: moon task `names`.
+- Words in file and folder names are separated only by hyphens (`title-bar.ts`): no underscores, spaces or camelCase; dots only for the role or format a tool reads (`.spec.ts`, `vite.config.ts`). Names a tool requires stay as it writes them (Sp00ky migrations; reason in `scripts/rules/names.ts`). Enforced: moon task `names`.
 - No guesses:
   - Every question is researched first and answered second, no exceptions (advice and "how is it best" included): official docs, web search, the source, the repo, a command or a build, before the answer, not after a follow-up question; the answer lists its sources (command, its output, doc link). Repeated with every prompt by `.claude/hooks/user-prompt-submit.ts`.
   - Never answer from training data or memory about versions, features, options or support: these change.

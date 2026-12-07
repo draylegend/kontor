@@ -20,7 +20,7 @@ bun run verify
 
 ### Commands
 
-All in `package.json` (`scripts`); `bun run` lists them. `web` is the app in a browser, `desktop` in its own window; `bun run desktop` shows changes at once.
+All in `package.json` (`scripts`); `bun run` lists them. `web` is the app in a browser, `desktop` in its own window; both run the Vite dev server, so a change shows without a rebuild (on Windows after a page reload: [AGENTS.md](AGENTS.md)).
 
 ### Rules, structure and decisions
 

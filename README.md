@@ -18,6 +18,10 @@ bun i
 bun run verify
 ```
 
+### Commands
+
+All in `package.json` (`scripts`); `bun run` lists them. `web` is the app in a browser, `desktop` in its own window; `bun run desktop` shows changes at once.
+
 ### Rules, structure and decisions
 
 [AGENTS.md](AGENTS.md).

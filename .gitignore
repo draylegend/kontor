@@ -39,3 +39,6 @@ dist
 # Electrobun (Hutch) writes these next to electrobun.config.ts; it has no option to move them (AGENTS.md, Stack)
 .hutch
 .cottontail-tmp
+
+# Claude Code session worktrees: full checkouts with their own node_modules
+.claude/worktrees

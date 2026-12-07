@@ -20,6 +20,7 @@
     "preinstall": "bun scripts/preinstall.ts",
     "web": "moon run desktop:web",
     "web:build": "moon run desktop:build",
+    "web:preview": "moon run desktop:web-preview",
     "desktop": "moon run desktop:desktop",
     "desktop:preview": "moon run desktop:desktop-preview",
     "fmt": "moon run :fmt",

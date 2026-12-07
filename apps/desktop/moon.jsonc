@@ -50,6 +50,12 @@
       "inputs": ["@group(sources)"],
       "outputs": ["/dist/apps/desktop"],
     },
+    // The production build in a browser, served by Vite.
+    "web-preview": {
+      "command": "bun run --bun vite preview",
+      "deps": ["build"],
+      "preset": "server",
+    },
     // The production build in an Electrobun window.
     "desktop-preview": {
       "command": "bun run electrobun dev",

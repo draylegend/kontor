@@ -5,10 +5,21 @@
 // SVG presentation attributes, not styles: they have specificity 0, so any class on the <svg>
 // (a Tailwind utility too) overrides them (developer.mozilla.org/en-US/docs/Web/SVG/Reference/Attribute).
 
-import { Component, computed, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 import type { IconName } from './icons.ts';
 import { PATHS } from './registry.ts';
+
+// The path from `PATHS`, where the module that names the icon registered it before this renders
+// (how: registry.ts), so drawn at once (no async load). Missing only when the name
+// never appears as a quoted literal in the app's code, e.g. read from data: fail loudly.
+const pathOf = (name: IconName): string => {
+  const path = PATHS.get(name);
+  if (path === undefined) {
+    throw new Error(`icon "${name}" is not bundled: name it as a quoted literal in the code`);
+  }
+  return path;
+};
 
 @Component({
   selector: 'svg[kIcon]',
@@ -25,19 +36,10 @@ import { PATHS } from './registry.ts';
     viewBox: '0 0 24 24',
     width: '1em',
   },
-  template: `<svg:path [attr.d]="path()" />`,
+  template: `<svg:path [attr.d]="kIcon()" />`,
 })
 export class Icon {
-  // The icon by name (`kIcon="minus"`): a misspelled name fails the template type check.
-  readonly kIcon = input.required<IconName>();
-  // Registered before this renders, so drawn at once (no async load). Missing only when the name
-  // never appears as a quoted literal in the app's code, e.g. read from data: fail loudly.
-  protected readonly path = computed(() => {
-    const name = this.kIcon();
-    const path = PATHS.get(name);
-    if (path === undefined) {
-      throw new Error(`icon "${name}" is not bundled: name it as a quoted literal in the code`);
-    }
-    return path;
-  });
+  // The icon by name (`kIcon="minus"`), read as its path: a misspelled name fails the template
+  // type check (the transform's parameter type).
+  readonly kIcon = input.required({ transform: pathOf });
 }

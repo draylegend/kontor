@@ -41,26 +41,28 @@
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
     },
+    // The web version on the Vite dev server; the desktop window loads it too (`desktop`).
     // `--bun`: vite and its plugins run on Bun, never Node.
-    "dev": { "command": "bun run --bun vite", "deps": ["prepare"], "preset": "server" },
+    "web": { "command": "bun run --bun vite", "deps": ["prepare"], "preset": "server" },
     "build": {
       "command": "bun run --bun vite build",
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
       "outputs": ["/dist/apps/desktop"],
     },
-    // The Angular build in an Electrobun window.
-    "start": {
+    // The production build in an Electrobun window.
+    "desktop-preview": {
       "command": "bun run electrobun dev",
       "deps": ["build", "prepare"],
       "options": { "runFromWorkspaceRoot": true },
       "preset": "server",
     },
-    // The window on the Vite dev server: UI changes show at once (main/index.ts). Main process
-    // changes need a restart.
-    "hmr": {
-      "command": "bun run electrobun dev",
-      "deps": ["dev", "prepare"],
+    // The window on the Vite dev server: UI changes show at once (main/index.ts). `--watch`: a main
+    // process change rebuilds the app; on Windows it waits until the window is closed, then reopens it.
+    "desktop": {
+      "command": "bun run electrobun dev --watch",
+      "deps": ["web", "prepare"],
+      "env": { "DEV_SERVER": "1" },
       "options": { "runFromWorkspaceRoot": true },
       "preset": "server",
     },

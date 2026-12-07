@@ -1,6 +1,6 @@
 // The window's own controls, as requests to the main process (main/window-schema.ts). Behind a
 // token, so tests get a stand-in. The Electrobun view SDK needs the window Electrobun opened; in a
-// plain browser the requests do nothing.
+// plain browser (the web version) there is no window to drive: no buttons, requests do nothing.
 
 import { InjectionToken, signal } from '@angular/core';
 import type { Signal } from '@angular/core';
@@ -11,6 +11,8 @@ type Request = keyof WindowSchema['bun']['requests'];
 
 interface WindowControls {
   readonly close: () => Promise<unknown>;
+  // In the Electrobun window, whose preload sets its globals before the page runs.
+  readonly desktop: boolean;
   // The window starts not maximized; the main process reports each change.
   readonly maximized: Signal<boolean>;
   readonly minimize: () => Promise<unknown>;
@@ -18,12 +20,14 @@ interface WindowControls {
   readonly toggleMaximize: () => Promise<unknown>;
 }
 
+const DESKTOP = '__electrobun' in globalThis;
+
 // Loaded on the first request: the SDK reads Electrobun's globals when its module runs.
 const connect = async (
   maximized: (value: boolean) => void,
 ): Promise<(request: Request) => Promise<unknown>> => {
-  // A plain browser has no Electrobun window to drive: requests do nothing (platform: '').
-  if (!('__electrobun' in globalThis)) {
+  // No window to drive: requests do nothing (platform: '').
+  if (!DESKTOP) {
     return () => Promise.resolve('');
   }
   const { Electroview } = await import('electrobun/view');
@@ -43,6 +47,7 @@ const electrobunControls = (): WindowControls => {
   };
   return {
     close: () => call('close'),
+    desktop: DESKTOP,
     maximized: maximized.asReadonly(),
     minimize: () => call('minimize'),
     platform: async () => String(await call('platform')),

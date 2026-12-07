@@ -12,11 +12,12 @@ interface Rendered {
 }
 
 // Renders the bar with a stand-in for the main process that records the requests.
-const render = async (platform: string, maximized = false): Promise<Rendered> => {
+const render = async (platform: string, maximized = false, desktop = true): Promise<Rendered> => {
   const calls: string[] = [];
   const record = (name: string): Promise<number> => Promise.resolve(calls.push(name));
   const controls: WindowControls = {
     close: () => record('close'),
+    desktop,
     maximized: signal(maximized),
     minimize: () => record('minimize'),
     platform: () => Promise.resolve(platform),
@@ -41,6 +42,11 @@ test('moves the window by the bar, not by its buttons', async () => {
 test('marks the platform, which places the buttons', async () => {
   const { root } = await render('darwin');
   expect(root.dataset['platform']).toBe('darwin');
+});
+
+test('shows no window buttons in the web version', async () => {
+  const { root } = await render('', false, false);
+  expect(root.querySelectorAll('button')).toHaveLength(0);
 });
 
 test('sends each button as a request', async () => {

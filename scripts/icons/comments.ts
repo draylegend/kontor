@@ -10,7 +10,7 @@ const transpiler = new Bun.Transpiler({ deadCodeElimination: false, loader: 'ts'
 /**
  * Drops a module's comments: TypeScript ones by the transpiler (a regular expression would cut
  * `'https://...'` at `//`), then inline template ones (`<!-- -->`).
- * @param code The module's source.
+ * @param code - The module's source.
  * @returns The code without comments; types are dropped too, they name no icon.
  */
 export const withoutComments = (code: string): string =>

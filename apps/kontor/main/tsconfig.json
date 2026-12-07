@@ -8,7 +8,7 @@
     // Not for this code: the SDK sources join this program, and one SDK function lacks a return on
     // one path (`.hutch/devkit/api/sdks/main/proc/native.ts`, Electrobun 2.0.8).
     "noImplicitReturns": false,
-    // Electrobun SDK: it comes from Hutch (`.hutch/devkit`, made by moon task desktop:prepare), not
+    // Electrobun SDK: it comes from Hutch (`.hutch/devkit`, made by moon task kontor:prepare), not
     // node_modules. Not `extends` of `.hutch/devkit/tsconfig.json`: it uses `baseUrl`, removed in
     // TypeScript 7. Same mapping as there, as patterns.
     "paths": {

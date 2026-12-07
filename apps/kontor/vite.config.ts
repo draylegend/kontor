@@ -14,8 +14,8 @@ export default {
   // Relative asset URLs: Electrobun serves the build from `views://mainview/`, not from `/`.
   base: './',
   // Generated folders live in the repo root, never inside an app.
-  build: { emptyOutDir: true, outDir: '../../dist/apps/desktop' },
-  cacheDir: '../../node_modules/.vite/apps/desktop',
+  build: { emptyOutDir: true, outDir: '../../dist/apps/kontor' },
+  cacheDir: '../../node_modules/.vite/apps/kontor',
   // One type checker for the whole repo: tsrs (TypeScript 7), as in the root `check` task.
   // Tailwind finds its classes in every source file, inline templates in `.ts` included.
   // Icons are bundled where they are named (scripts/icons/plugin.ts), in tests too.
@@ -28,7 +28,7 @@ export default {
     }),
     tailwindcss(),
   ],
-  // `electrobun/...` from the SDK Hutch projects (moon task desktop:prepare), as Electrobun's docs
+  // `electrobun/...` from the SDK Hutch projects (moon task kontor:prepare), as Electrobun's docs
   // say for external bundlers (guides/project-ownership). `tsconfigPaths`: the app's own import
   // paths (`@kontor/icons`) come from its tsconfig, one place.
   resolve: {

@@ -5,7 +5,7 @@ import type { WindowSchema } from './window-schema.ts';
 
 const WIDTH = 1200;
 const HEIGHT = 800;
-// Vite starts next to the app (moon task desktop:desktop) and may not answer yet: retry for 5 s.
+// Vite starts next to the app (moon task kontor:desktop) and may not answer yet: retry for 5 s.
 const TRIES = 20;
 const RETRY_MS = 250;
 // `views://` serves the files copied by electrobun.config.ts.
@@ -32,8 +32,8 @@ const waitForDevServer = async (triesLeft: number): Promise<boolean> => {
   return waitForDevServer(triesLeft - 1);
 };
 
-// Moon task desktop:desktop loads the Vite dev server, so changes show without a rebuild;
-// desktop:desktop-preview loads the copied build at once. Release builds never use the dev
+// Moon task kontor:desktop loads the Vite dev server, so changes show without a rebuild;
+// kontor:desktop-preview loads the copied build at once. Release builds never use the dev
 // server, whatever the env says.
 const mainViewUrl = async (): Promise<string> => {
   if (

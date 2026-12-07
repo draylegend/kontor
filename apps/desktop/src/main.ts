@@ -11,5 +11,5 @@ await bootstrapApplication(App, {
     provideRouter(ROUTES, withComponentInputBinding(), withHashLocation()),
   ],
 }).catch(error => {
-  console.log(error);
+  console.error(error);
 });

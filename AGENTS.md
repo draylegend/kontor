@@ -46,7 +46,7 @@ Read [README.md](README.md) first.
 - Keep docs short, factual, in the owner's voice.
 - Max strictness/security in every config, latest options of current versions.
 - Configs in TypeScript wherever supported: `export default {...} satisfies XConfig`. Type-only: import only types (`import type`) unless a config really needs a function or value; so no `defineConfig` (a runtime function that only adds types, `satisfies` checks the same). Not possible: `tsconfig.json`, `bunfig.toml`, `package.json` (formats fixed by their tools); moon configs are JSONC with `$schema` (moon has no TypeScript config; Pkl needs an extra binary), schemas created by `moon sync` in `prepare`.
-- Before a feature: Elephant-Goldfish review (https://github.com/google/elephant-goldfish-model). Its briefs, drafts and reports go to `docs/designs/` (the line below, read by the plugin), committed with their change, not left untracked in the root:
+- Before a feature: a design doc in `docs/designs/<feature>.md`, reviewed in its own PR before the code. The rule asks for the result, not a tool: the repo can check a doc and its PR, not how it was written, and every agent can follow it. One way is the Elephant-Goldfish model (https://github.com/google/elephant-goldfish-model); its plugin reads the line below and writes there, so its files are committed, not left untracked in the root:
   - EGM artifact directory: docs/designs
 - When unsure: check real docs/source, compare options, propose the best.
 - New deps: ask first, then the latest version; the release-age gate in `bunfig.toml` applies, and the owner may lift it for one install (`bun add --minimum-release-age=0`).

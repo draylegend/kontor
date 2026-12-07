@@ -23,14 +23,16 @@
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
     },
-    // The icon list matches the code (scripts/icons/unused.ts); `fmt` fixes it, before the
-    // workspace's `fmt` formats the result (root moon.jsonc).
+    // The icon list matches the code (scripts/icons/unused.ts); `fmt` fixes it, after the
+    // workspace's `fmt`: the list is read line by line, so an entry split over lines or in double
+    // quotes is seen only once oxfmt has put it on one line (checked).
     "icons": {
       "command": "bun ../../scripts/icons/unused.ts src/app/icons/icons.ts src",
       "inputs": ["@group(sources)"],
     },
     "fmt": {
       "command": "bun ../../scripts/icons/unused.ts src/app/icons/icons.ts src --fix",
+      "deps": ["workspace:fmt"],
       "options": { "cache": false },
     },
     // The page imports the Electrobun SDK too (electrobun/view, electrobun/rpc): it needs `prepare`.

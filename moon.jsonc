@@ -5,8 +5,7 @@
     // `desktop:prepare` makes `.hutch/`, which holds the Electrobun types electrobun.config.ts imports.
     "check": { "command": "bun run tsrs", "deps": ["desktop:prepare"], "inputs": ["**/*"] },
     "lint": { "command": "bun run oxlint", "deps": ["desktop:prepare"], "inputs": ["**/*"] },
-    // After `desktop:fmt`, which may rewrite the icon list.
-    "fmt": { "command": "bun run oxfmt", "deps": ["desktop:fmt"], "options": { "cache": false } },
+    "fmt": { "command": "bun run oxfmt", "options": { "cache": false } },
     "fmt-check": { "command": "bun run oxfmt --check", "inputs": ["**/*"] },
     // Only `scripts/`: apps have their own test runner (`./` makes it a path, not a name filter).
     "test": { "command": "bun test ./scripts", "inputs": ["**/*"] },

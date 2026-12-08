@@ -11,6 +11,8 @@
   // Electrobun runs through Hutch, which downloads itself, its Bun and the Electrobun SDK. They go to
   // HUTCH_HOME (default ~/.hutch), here a cache in the root node_modules: nothing in the user home.
   "env": { "HUTCH_HOME": "$workspaceRoot/node_modules/.cache/hutch" },
+  // Long-running tasks (preset `server`) run as `bun --no-orphans` with `"shell": false`, so stopping
+  // them stops all they started (reason: AGENTS.md, Stack, moon).
   "tasks": {
     // From the workspace root: electrobun.config.ts lives there (reason: AGENTS.md, Stack).
     "prepare": {
@@ -43,10 +45,19 @@
     },
     // The local database: SurrealDB and the Sp00ky sync server in Docker (docker-compose.singlenode.yml),
     // with pending migrations from schema/ applied. `web` and `desktop` sync with it.
-    "db": { "command": "bun run spky dev --apply-migrations", "preset": "server" },
+    "db": {
+      "command": "bun --no-orphans run spky dev --apply-migrations",
+      "options": { "shell": false },
+      "preset": "server",
+    },
     // The web version on the Vite dev server; the desktop window loads it too (`desktop`).
     // `--bun`: vite and its plugins run on Bun, never Node.
-    "web": { "command": "bun run --bun vite", "deps": ["prepare"], "preset": "server" },
+    "web": {
+      "command": "bun --no-orphans run --bun vite",
+      "deps": ["prepare"],
+      "options": { "shell": false },
+      "preset": "server",
+    },
     "build": {
       "command": "bun run --bun vite build",
       "deps": ["prepare"],
@@ -55,24 +66,25 @@
     },
     // The production build in a browser, served by Vite.
     "web-preview": {
-      "command": "bun run --bun vite preview",
+      "command": "bun --no-orphans run --bun vite preview",
+      "options": { "shell": false },
       "deps": ["build"],
       "preset": "server",
     },
     // The production build in an Electrobun window.
     "desktop-preview": {
-      "command": "bun run electrobun dev",
+      "command": "bun --no-orphans run electrobun dev",
       "deps": ["build", "prepare"],
-      "options": { "runFromWorkspaceRoot": true },
+      "options": { "runFromWorkspaceRoot": true, "shell": false },
       "preset": "server",
     },
     // The window on the Vite dev server: UI changes show without a rebuild (main/index.ts; on Windows after a page reload, AGENTS.md). `--watch`: a main
     // process change rebuilds the app; on Windows it waits until the window is closed, then reopens it.
     "desktop": {
-      "command": "bun run electrobun dev --watch",
+      "command": "bun --no-orphans run electrobun dev --watch",
       "deps": ["web", "prepare"],
       "env": { "DEV_SERVER": "1" },
-      "options": { "runFromWorkspaceRoot": true },
+      "options": { "runFromWorkspaceRoot": true, "shell": false },
       "preset": "server",
     },
     // `--bun` as for vite; `run`: once, no watch mode.

@@ -4,13 +4,15 @@
 # project folder, which a WSL2 Docker on drive C: does not let non-root containers chmod
 # (SurrealDB fails "WAL error ... Operation not permitted"); named volumes avoid that.
 # Settings mirror the CLI's own `docker run` for singlenode; latest releases.
+# Ports on 127.0.0.1 only, unlike the CLI: SurrealDB runs as root/root with --allow-all and the SSP
+# and dashboard allow anonymous access, so nothing may be reachable from the network.
 
 name: sp00ky-dev
 
 services:
   surrealdb:
     image: surrealdb/surrealdb:v4.0.2
-    ports: ['8666:8000']
+    ports: ['127.0.0.1:8666:8000']
     environment:
       SURREAL_USER: root
       SURREAL_PASS: root
@@ -22,7 +24,7 @@ services:
   ssp:
     image: mono424/spooky-ssp:1.0.0-beta.14
     depends_on: [surrealdb]
-    ports: ['8667:8667']
+    ports: ['127.0.0.1:8667:8667']
     environment:
       RUST_LOG: info
       SPKY_DB_URL: http://surrealdb:8000
@@ -44,7 +46,7 @@ services:
   # Required by the CLI in singlenode mode: the OpenTelemetry dashboard, http://localhost:18888.
   aspire-dashboard:
     image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
-    ports: ['18888:18888']
+    ports: ['127.0.0.1:18888:18888']
     environment:
       ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: 'true'
 

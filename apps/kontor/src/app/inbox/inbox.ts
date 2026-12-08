@@ -64,7 +64,7 @@ const EMPTY_STATE: GmailState = {
         <p role="alert" class="text-destructive">Sync error: {{ state().error }}</p>
       }
       @if (state().labelMissing) {
-        <p>
+        <p class="max-w-md">
           Create a label named <strong>Kontor</strong> in Gmail and apply it to client threads; they
           will appear here automatically.
         </p>
@@ -115,14 +115,14 @@ const EMPTY_STATE: GmailState = {
         </div>
       }
 
-      <div class="flex max-w-md flex-col gap-4">
-        <p>
+      <div class="flex flex-col items-start gap-4">
+        <p class="max-w-md">
           Connect Gmail once with your own Desktop app OAuth client from Google Cloud. Credentials
           stay only in this computer's credential store.
         </p>
 
         <form
-          class="flex flex-col gap-3"
+          class="flex flex-wrap items-end gap-3"
           (submit)="
             $event.preventDefault(); connect({ id: id.value.trim(), secret: secret.value.trim() })
           "

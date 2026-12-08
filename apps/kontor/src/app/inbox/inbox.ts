@@ -16,8 +16,6 @@ const EMPTY_STATE: GmailState = {
   connected: false,
   error: '',
   labelMissing: false,
-  lastSyncedAt: '',
-  mode: 'idle',
   threads: [],
 };
 
@@ -31,16 +29,6 @@ const EMPTY_STATE: GmailState = {
       @if (state().connected) {
         <div class="flex items-center gap-2">
           <span class="text-sm opacity-75"> Live </span>
-          <button
-            uiButton
-            type="button"
-            data-action="refresh"
-            class="rounded-md border border-border px-2.5 py-1 text-sm font-medium hover:bg-muted disabled:opacity-50"
-            [disabled]="busy()"
-            (click)="refresh()"
-          >
-            Refresh
-          </button>
           <button
             uiButton
             type="button"
@@ -80,9 +68,6 @@ const EMPTY_STATE: GmailState = {
               </div>
               @if (thread.sender !== '') {
                 <span class="text-sm opacity-80">{{ thread.sender }}</span>
-              }
-              @if (thread.snippet !== '') {
-                <p class="text-sm opacity-70">{{ thread.snippet }}</p>
               }
             </li>
           }
@@ -206,18 +191,6 @@ export class Inbox {
   protected async cancel(): Promise<void> {
     await this.gmail.cancel();
     this.busy.set(false);
-  }
-
-  protected async refresh(): Promise<void> {
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      this.localState.set(await this.gmail.refresh());
-    } catch (error) {
-      this.error.set(errorText(error));
-    } finally {
-      this.busy.set(false);
-    }
   }
 
   protected async disconnect(): Promise<void> {

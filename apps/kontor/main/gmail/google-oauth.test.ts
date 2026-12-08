@@ -30,7 +30,7 @@ test('asks for offline read access to Gmail with PKCE and the state', () => {
     prompt: 'consent',
     redirect_uri: 'http://127.0.0.1:1234/',
     response_type: 'code',
-    scope: 'https://www.googleapis.com/auth/gmail.readonly',
+    scope: 'https://mail.google.com/',
     state: 'state',
   });
 });

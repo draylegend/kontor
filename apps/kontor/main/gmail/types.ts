@@ -4,22 +4,16 @@
 export type { OAuthClient } from '../../shared/oauth-client.ts';
 
 export interface GmailThreadSummary {
-  readonly historyId: string;
   readonly id: string;
   readonly lastMessageAt: string;
   readonly messageCount: number;
   readonly sender: string;
-  readonly snippet: string;
   readonly subject: string;
 }
-
-export type SyncMode = 'idle' | 'polling';
 
 export interface GmailState {
   readonly connected: boolean;
   readonly error: string;
   readonly labelMissing: boolean;
-  readonly lastSyncedAt: string;
-  readonly mode: SyncMode;
   readonly threads: readonly GmailThreadSummary[];
 }

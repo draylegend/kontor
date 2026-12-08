@@ -11,8 +11,6 @@ const DISCONNECTED: GmailState = {
   connected: false,
   error: '',
   labelMissing: false,
-  lastSyncedAt: '',
-  mode: 'idle',
   threads: [],
 };
 
@@ -20,16 +18,12 @@ const CONNECTED: GmailState = {
   connected: true,
   error: '',
   labelMissing: false,
-  lastSyncedAt: '2026-12-08T12:00:00.000Z',
-  mode: 'polling',
   threads: [
     {
-      historyId: '10',
       id: 't1',
       lastMessageAt: '2026-12-08T12:00:00.000Z',
       messageCount: 2,
       sender: 'Client <client@example.com>',
-      snippet: 'Contract looks good',
       subject: 'Project kickoff',
     },
   ],
@@ -88,7 +82,6 @@ const fakeGmail = (
     push: next => {
       live.set(next);
     },
-    refresh: () => Promise.resolve(CONNECTED),
   };
 };
 

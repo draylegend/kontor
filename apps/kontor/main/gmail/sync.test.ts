@@ -1,63 +1,29 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
 
+import { fakeImap } from './fake-imap.ts';
 import { clearCachedAccessToken } from './sign-in.ts';
 import { GmailSync } from './sync.ts';
-import type { GmailState } from './sync.ts';
 import { stubFetch } from './test-fetch.ts';
 
 const TEN_MINUTES_SECONDS = 600;
-const FAST_POLL_MS = 15;
-const WAIT_MS = 45;
-const THREADS_AFTER_CHANGE = 2;
 
-const thread = (id: string, internalDate: string): unknown => ({
-  historyId: '2',
-  id,
-  messages: [
-    {
-      internalDate,
-      payload: { headers: [{ name: 'Subject', value: `Subject ${id}` }] },
-      snippet: 'Body',
-    },
-  ],
-});
-
-// Gmail with one thread labeled Kontor until the first history.list, then two.
-const fakeGmail = (): ((url: string) => Promise<Response>) => {
-  const ids = ['t1'];
-  const routes: readonly (readonly [string, () => unknown])[] = [
-    [
-      'oauth2.googleapis.com/token',
-      () => ({ access_token: 'access', expires_in: TEN_MINUTES_SECONDS }),
-    ],
-    ['/labels', () => ({ labels: [{ id: 'L1', name: 'Kontor' }] })],
-    ['/profile', () => ({ historyId: String(ids.length) })],
-    [
-      '/history?',
-      () => {
-        ids[1] = 't2';
-        return { history: [{ id: '2' }], historyId: '2' };
-      },
-    ],
-    ['/threads?', () => ({ threads: ids.map(id => ({ id })) })],
-    ['/threads/t1', () => thread('t1', '1800000000000')],
-    ['/threads/t2', () => thread('t2', '1900000000000')],
-  ];
-  return url => Promise.resolve(Response.json(routes.find(([part]) => url.includes(part))?.[1]()));
+const mockStore = (stored: Readonly<Record<string, string>>): void => {
+  spyOn(Bun.secrets, 'get').mockImplementation(({ name }: Readonly<{ name: string }>) =>
+    // oxlint-disable-next-line unicorn/no-null -- Bun.secrets answers null for a missing secret
+    Promise.resolve(stored[name] ?? null),
+  );
 };
 
-const mockStore = (initial: Readonly<Record<string, string>>): void => {
-  const data: Record<string, string> = { ...initial };
-  spyOn(Bun.secrets, 'get').mockImplementation(({ name }: Readonly<{ name: string }>) =>
-    // oxlint-disable-next-line unicorn/no-null
-    Promise.resolve(data[name] ?? null),
-  );
-  spyOn(Bun.secrets, 'set').mockImplementation(
-    ({ name, value }: Readonly<{ name: string; value: string }>) => {
-      data[name] = value;
-      return Promise.resolve();
-    },
-  );
+// Google's token endpoint and the Gmail profile (the address for IMAP sign-in).
+const stubGoogle = (): void => {
+  stubFetch(url => {
+    if (url.includes('/token')) {
+      return Promise.resolve(
+        Response.json({ access_token: 'access', expires_in: TEN_MINUTES_SECONDS }),
+      );
+    }
+    return Promise.resolve(Response.json({ emailAddress: 'me@example.com' }));
+  });
 };
 
 afterEach(() => {
@@ -65,32 +31,43 @@ afterEach(() => {
   mock.restore();
 });
 
-test('stays idle when no Gmail credentials are stored', async () => {
+test('stays disconnected when no Gmail credentials are stored', async () => {
   mockStore({});
-  const states: GmailState[] = [];
-  const sync = new GmailSync(state => {
-    states.push(state);
+  const sync = new GmailSync(() => {
+    // No window in this test.
   });
-  const initial = await sync.start();
-  expect(initial.connected).toBe(false);
-  expect(initial.mode).toBe('idle');
+  const state = await sync.start();
+  expect(state.connected).toBe(false);
   sync.stop();
 });
 
-test('polls history.list and picks up new changes in near real time', async () => {
-  mockStore({ client_id: 'id', client_secret: 'secret', refresh_token: 'refresh' });
-  stubFetch(fakeGmail());
-  const states: GmailState[] = [];
+// A sync against the fake server that reports the thread ids once a second thread arrives.
+const syncWithPush = (
+  port: number,
+): { readonly pushed: Promise<readonly string[]>; readonly sync: GmailSync } => {
+  const pushed = Promise.withResolvers<readonly string[]>();
   const sync = new GmailSync(
     state => {
-      states.push(state);
+      if (state.threads.length > 1) {
+        pushed.resolve(state.threads.map(thread => thread.id));
+      }
     },
-    { activePollMs: FAST_POLL_MS },
+    { server: { hostname: '127.0.0.1', port, tls: false } },
   );
+  return { pushed: pushed.promise, sync };
+};
+
+test('loads the Kontor threads, then reloads at once when the server pushes a change', async () => {
+  mockStore({ client_id: 'id', client_secret: 'secret', refresh_token: 'refresh' });
+  stubGoogle();
+  const imap = fakeImap();
+  const { pushed, sync } = syncWithPush(imap.port);
   const first = await sync.start();
-  expect([first.mode, first.threads.length]).toEqual(['polling', 1]);
-  await Bun.sleep(WAIT_MS);
-  expect(sync.state().threads).toHaveLength(THREADS_AFTER_CHANGE);
+  expect(first.threads.map(thread => [thread.subject, thread.sender])).toEqual([
+    ['Hello', 'Ann <ann@example.com>'],
+  ]);
+  await imap.push();
+  expect(await pushed).toEqual(['42', '41']);
   sync.stop();
-  expect(sync.state().connected).toBe(false);
+  imap.stop();
 });

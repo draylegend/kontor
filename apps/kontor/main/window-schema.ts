@@ -19,7 +19,6 @@ export interface WindowSchema {
       minimize: { params: undefined; response: undefined };
       // `process.platform` of the main process: the page adapts its title bar to the OS.
       platform: { params: undefined; response: string };
-      refreshGmail: { params: undefined; response: GmailState };
       toggleMaximize: { params: undefined; response: undefined };
     };
   }>;

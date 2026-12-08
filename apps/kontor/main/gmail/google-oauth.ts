@@ -11,7 +11,7 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const DEFAULT_EXPIRES_IN_SECONDS = 3600;
 const MS_PER_SECOND = 1000;
 
-const GMAIL_SCOPE = 'https://www.googleapis.com/auth/gmail.readonly';
+const GMAIL_SCOPE = 'https://mail.google.com/';
 
 export type { OAuthClient } from './types.ts';
 

@@ -56,14 +56,11 @@ const mainViewUrl = async (): Promise<string> => {
 
 let windowReady = false;
 
-const sync = new GmailSync(
-  state => {
-    if (windowReady) {
-      rpc.send.gmailState(state);
-    }
-  },
-  { isActive: () => windowReady && !window.isMinimized() },
-);
+const sync = new GmailSync(state => {
+  if (windowReady) {
+    rpc.send.gmailState(state);
+  }
+});
 
 // The page draws its own title bar and drives the window and Gmail sync through these requests.
 const rpc = BrowserView.defineRPC<WindowSchema>({
@@ -87,16 +84,15 @@ const rpc = BrowserView.defineRPC<WindowSchema>({
       gmailConnected: isGmailConnected,
       gmailState: () => {
         const current = sync.state();
-        if (!current.connected && current.mode === 'idle') {
-          return sync.start();
+        if (current.connected) {
+          return current;
         }
-        return current;
+        return sync.start();
       },
       minimize: () => {
         window.minimize();
       },
       platform: () => process.platform,
-      refreshGmail: () => sync.refresh(),
       toggleMaximize: () => {
         if (window.isMaximized()) {
           window.unmaximize();

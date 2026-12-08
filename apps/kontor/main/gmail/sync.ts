@@ -1,53 +1,44 @@
-// Live Gmail sync in the main process: loads the threads labeled `Kontor`, then polls
-// `history.list` (2 quota units of the 6,000 a user gets per minute) and reloads them when the
-// label changes. Polling, not Cloud Pub/Sub push: push needs Cloud Billing, the broad `pubsub`
-// scope and IAM changes in the user's project; every 2.5 s is close enough to real time.
+// Live Gmail sync in the main process over IMAP IDLE: Gmail pushes every change of the `Kontor`
+// label on an open connection, and the threads reload at once. No polling and no Cloud Pub/Sub
+// (that needs a billing account and IAM setup in the user's project).
 
 import { errorText } from '../../shared/error-text.ts';
-import { findKontorLabelId, listHistoryChanges, listKontorThreads } from './gmail-api.ts';
+import type { Imap, ImapServer } from '../mail/imap.ts';
+import { gmailAddress } from './gmail-api.ts';
+import { GMAIL_IMAP, listThreads, openGmail, selectKontor } from './mailbox.ts';
 import { getGmailSession } from './sign-in.ts';
 import type { GmailState } from './types.ts';
 
 export type { GmailState } from './types.ts';
 
-const ACTIVE_POLL_MS = 2500;
-const BACKGROUND_POLL_MS = 15_000;
+// IDLE is renewed well before servers drop it (RFC 2177: after 30 minutes at the earliest).
+const IDLE_MS = 540_000;
+// Gmail sends nothing when a label is created, so a missing `Kontor` label is checked again.
 const LABEL_RETRY_MS = 10_000;
 const ERROR_RETRY_MS = 5000;
 
-export interface SyncTimings {
-  readonly activePollMs?: number;
-  readonly backgroundPollMs?: number;
+export interface SyncOptions {
   readonly errorRetryMs?: number;
-  readonly isActive?: () => boolean;
+  readonly idleMs?: number;
   readonly labelRetryMs?: number;
+  readonly server?: ImapServer;
 }
 
-const DEFAULT_TIMINGS: Required<SyncTimings> = {
-  activePollMs: ACTIVE_POLL_MS,
-  backgroundPollMs: BACKGROUND_POLL_MS,
+const DEFAULTS: Required<SyncOptions> = {
   errorRetryMs: ERROR_RETRY_MS,
-  isActive: () => true,
+  idleMs: IDLE_MS,
   labelRetryMs: LABEL_RETRY_MS,
+  server: GMAIL_IMAP,
 };
 
 export const DISCONNECTED_STATE: GmailState = {
   connected: false,
   error: '',
   labelMissing: false,
-  lastSyncedAt: '',
-  mode: 'idle',
   threads: [],
 };
 
-const LIVE = { connected: true, error: '', mode: 'polling' } as const;
-
-const now = (): string => new Date().toISOString();
-
 const sleep = (ms: number, signal: Readonly<AbortSignal>): Promise<void> => {
-  if (signal.aborted) {
-    return Promise.resolve();
-  }
   const { promise, resolve } = Promise.withResolvers<void>();
   const onAbort = (): void => {
     clearTimeout(timer);
@@ -61,27 +52,26 @@ const sleep = (ms: number, signal: Readonly<AbortSignal>): Promise<void> => {
   return promise;
 };
 
-/** The main-process Gmail sync: start, stop, manual refresh and the current state. */
+type Ready = (state: GmailState) => void;
+
+/** The main-process Gmail sync: start, stop and the current state. */
 export class GmailSync {
   #controller: AbortController | undefined;
   #current: GmailState = DISCONNECTED_STATE;
-  #cursor = '';
-  #labelId = '';
+  // True after a connection delivered threads: when it drops, the next one starts at once.
+  #healthy = false;
   readonly #onState: (state: GmailState) => void;
-  // One sync at a time: the poll loop and Refresh share the cursor, so a second sync waits for
-  // the first instead of racing it (an older snapshot would overwrite a newer one).
-  #queue = Promise.resolve();
+  readonly #options: Required<SyncOptions>;
   // Start is shared: the window's first state request and the launch call run it once.
   #starting: Promise<GmailState> | undefined;
-  readonly #timings: Required<SyncTimings>;
 
   /**
    * @param onState - Receives every state update so the window updates in real time.
-   * @param timings - Interval overrides for fast unit tests, and the window's focus.
+   * @param options - Faster retries and a local server for unit tests.
    */
-  constructor(onState: (state: GmailState) => void, timings: SyncTimings = {}) {
+  constructor(onState: (state: GmailState) => void, options: SyncOptions = {}) {
     this.#onState = onState;
-    this.#timings = { ...DEFAULT_TIMINGS, ...timings };
+    this.#options = { ...DEFAULTS, ...options };
   }
 
   /** @returns The last published state. */
@@ -89,38 +79,18 @@ export class GmailSync {
     return this.#current;
   }
 
-  /** @returns The state after the first sync; starts polling when connected. */
+  /** @returns The state after the first load; keeps syncing while connected. */
   start(): Promise<GmailState> {
-    this.#starting ??= this.#startOnce();
+    this.#starting ??= this.#begin();
     return this.#starting;
   }
 
-  /** Stops polling and forgets the cursor. */
+  /** Stops syncing and closes the connection. */
   stop(): void {
-    this.#reset();
-    this.#starting = undefined;
-    this.#publish(DISCONNECTED_STATE);
-  }
-
-  /** @returns The state after an immediate sync (or a start when not running). */
-  async refresh(): Promise<GmailState> {
-    const controller = this.#controller;
-    if (controller === undefined || !this.#current.connected) {
-      return this.start();
-    }
-    try {
-      await this.#sync(controller.signal);
-    } catch (error) {
-      this.#publish({ ...this.#current, error: errorText(error) });
-    }
-    return this.#current;
-  }
-
-  #reset(): void {
     this.#controller?.abort();
     this.#controller = undefined;
-    this.#cursor = '';
-    this.#labelId = '';
+    this.#starting = undefined;
+    this.#publish(DISCONNECTED_STATE);
   }
 
   #publish(next: GmailState): void {
@@ -128,114 +98,89 @@ export class GmailSync {
     this.#onState(next);
   }
 
-  async #startOnce(): Promise<GmailState> {
+  async #begin(): Promise<GmailState> {
+    this.#controller?.abort();
+    const controller = new AbortController();
+    this.#controller = controller;
+    const ready = Promise.withResolvers<GmailState>();
+    void this.#loop(controller.signal, ready.resolve);
     try {
-      return await this.#run();
+      return await ready.promise;
     } finally {
       this.#starting = undefined;
     }
   }
 
-  async #run(): Promise<GmailState> {
-    this.#reset();
-    const controller = new AbortController();
-    this.#controller = controller;
-    try {
-      await this.#sync(controller.signal);
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        this.#publish({ ...this.#current, ...LIVE, error: errorText(error) });
-      }
+  async #loop(signal: Readonly<AbortSignal>, ready: Ready): Promise<void> {
+    while (!signal.aborted) {
+      // oxlint-disable-next-line no-await-in-loop -- one connection after the other
+      await this.#attempt(signal, ready);
     }
-    void this.#poll(controller.signal);
-    return this.#current;
   }
 
-  // Each round schedules the next one instead of awaiting it, so no promise chain grows.
-  async #poll(signal: Readonly<AbortSignal>): Promise<void> {
-    await sleep(this.#waitMs(), signal);
+  // Servers close long connections: one that delivered threads is retried at once and quietly;
+  // a failing one shows its error and waits.
+  async #attempt(signal: Readonly<AbortSignal>, ready: Ready): Promise<void> {
+    try {
+      await this.#connect(signal, ready);
+    } catch (error) {
+      if (this.#retryLater(error, signal)) {
+        ready(this.#current);
+        await sleep(this.#options.errorRetryMs, signal);
+      }
+    }
+  }
+
+  #retryLater(error: unknown, signal: Readonly<AbortSignal>): boolean {
     if (signal.aborted) {
-      return;
-    }
-    try {
-      await this.#sync(signal);
-    } catch (error) {
-      if (!signal.aborted) {
-        this.#publish({ ...this.#current, error: errorText(error) });
-        await sleep(this.#timings.errorRetryMs, signal);
-      }
-    }
-    void this.#poll(signal);
-  }
-
-  #waitMs(): number {
-    if (this.#current.labelMissing) {
-      return this.#timings.labelRetryMs;
-    }
-    if (this.#timings.isActive()) {
-      return this.#timings.activePollMs;
-    }
-    return this.#timings.backgroundPollMs;
-  }
-
-  async #sync(signal: Readonly<AbortSignal>): Promise<void> {
-    const previous = this.#queue;
-    const { promise, resolve } = Promise.withResolvers<void>();
-    this.#queue = promise;
-    try {
-      await previous;
-      if (!signal.aborted) {
-        await this.#syncOnce(signal);
-      }
-    } finally {
-      resolve();
-    }
-  }
-
-  async #syncOnce(signal: Readonly<AbortSignal>): Promise<void> {
-    const session = await getGmailSession();
-    if (session === undefined) {
-      this.stop();
-      return;
-    }
-    if (!(await this.#hasLabel(session.accessToken, signal))) {
-      return;
-    }
-    if (this.#cursor !== '' && !(await this.#changed(session.accessToken, signal))) {
-      return;
-    }
-    await this.#reload(session.accessToken, signal);
-  }
-
-  async #reload(accessToken: string, signal: Readonly<AbortSignal>): Promise<void> {
-    const snapshot = await listKontorThreads(accessToken, this.#labelId, signal);
-    this.#cursor = snapshot.historyId;
-    this.#publish({ ...LIVE, labelMissing: false, lastSyncedAt: now(), threads: snapshot.threads });
-  }
-
-  async #hasLabel(accessToken: string, signal: Readonly<AbortSignal>): Promise<boolean> {
-    if (this.#labelId === '') {
-      this.#labelId = await findKontorLabelId(accessToken, signal);
-    }
-    if (this.#labelId === '') {
-      this.#publish({ ...LIVE, labelMissing: true, lastSyncedAt: now(), threads: [] });
       return false;
     }
+    if (this.#healthy) {
+      this.#healthy = false;
+      return false;
+    }
+    this.#publish({ ...this.#current, connected: true, error: errorText(error) });
     return true;
   }
 
-  // False when the label is unchanged since the cursor; then only the sync time moves.
-  async #changed(accessToken: string, signal: Readonly<AbortSignal>): Promise<boolean> {
-    const delta = await listHistoryChanges(
-      accessToken,
-      { historyId: this.#cursor, labelId: this.#labelId },
-      signal,
-    );
-    if (delta.expired || delta.changed) {
-      return true;
+  async #connect(signal: Readonly<AbortSignal>, ready: Ready): Promise<void> {
+    const session = await getGmailSession();
+    if (session === undefined) {
+      this.stop();
+      ready(this.#current);
+      return;
     }
-    this.#cursor = delta.historyId;
-    this.#publish({ ...this.#current, ...LIVE, lastSyncedAt: now() });
-    return false;
+    const email = await gmailAddress(session.accessToken, signal);
+    const imap = await openGmail(email, session.accessToken, this.#options.server);
+    try {
+      await this.#watch(imap, signal, ready);
+    } finally {
+      imap.close();
+    }
+  }
+
+  async #watch(imap: Readonly<Imap>, signal: Readonly<AbortSignal>, ready: Ready): Promise<void> {
+    while (!signal.aborted) {
+      // oxlint-disable-next-line no-await-in-loop -- one round per change
+      await this.#round(imap, signal, ready);
+    }
+  }
+
+  async #round(imap: Readonly<Imap>, signal: Readonly<AbortSignal>, ready: Ready): Promise<void> {
+    const count = await selectKontor(imap);
+    if (count === undefined) {
+      this.#publish({ ...DISCONNECTED_STATE, connected: true, labelMissing: true });
+      ready(this.#current);
+      await sleep(this.#options.labelRetryMs, signal);
+      return;
+    }
+    this.#publish({
+      ...DISCONNECTED_STATE,
+      connected: true,
+      threads: await listThreads(imap, count),
+    });
+    this.#healthy = true;
+    ready(this.#current);
+    await imap.idle(this.#options.idleMs, signal);
   }
 }

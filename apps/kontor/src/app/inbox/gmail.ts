@@ -16,8 +16,6 @@ const IDLE_STATE: GmailState = {
   connected: false,
   error: '',
   labelMissing: false,
-  lastSyncedAt: '',
-  mode: 'idle',
   threads: [],
 };
 
@@ -28,7 +26,6 @@ export interface Gmail {
   readonly disconnect: () => Promise<GmailState>;
   readonly liveState: Signal<GmailState | undefined>;
   readonly loadState: () => Promise<GmailState>;
-  readonly refresh: () => Promise<GmailState>;
 }
 
 const electrobunGmail = (): Gmail => ({
@@ -51,9 +48,6 @@ const electrobunGmail = (): Gmail => ({
   liveState: gmailPushedState,
   loadState: async () =>
     (await MAIN_PROCESS?.request.gmailState(undefined, { maxRequestTime: CHECK_MS })) ?? IDLE_STATE,
-  refresh: async () =>
-    (await MAIN_PROCESS?.request.refreshGmail(undefined, { maxRequestTime: CHECK_MS })) ??
-    IDLE_STATE,
 });
 
 export const GMAIL = new InjectionToken<Gmail>('GMAIL', { factory: electrobunGmail });

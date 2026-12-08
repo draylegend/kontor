@@ -84,6 +84,20 @@ const decode = <Schema extends TSchema>(schema: Schema, body: unknown): Static<S
 const header = (message: Message | undefined, name: string): string =>
   message?.payload?.headers?.find(entry => entry.name.toLowerCase() === name)?.value ?? '';
 
+// Gmail sends the snippet HTML-escaped.
+const ENTITIES: Readonly<Record<string, string>> = {
+  amp: '&',
+  apos: "'",
+  gt: '>',
+  lt: '<',
+  quot: '"',
+};
+
+const unescapeHtml = (text: string): string =>
+  text
+    .replaceAll(/&#(?<code>\d+);/gu, (_entity, code: string) => String.fromCodePoint(Number(code)))
+    .replaceAll(/&(?<name>\w+);/gu, (entity, name: string) => ENTITIES[name] ?? entity);
+
 const isoFromInternalDate = (internalDate: string): string => {
   const ms = Number(internalDate);
   if (Number.isFinite(ms) && ms > 0) {
@@ -102,7 +116,7 @@ const summaryOf = (thread: Thread): GmailThreadSummary => {
     lastMessageAt: isoFromInternalDate(last?.internalDate ?? ''),
     messageCount: messages.length,
     sender: header(last, 'from'),
-    snippet: (last?.snippet ?? '') || (thread.snippet ?? ''),
+    snippet: unescapeHtml((last?.snippet ?? '') || (thread.snippet ?? '')),
     subject: header(messages[0], 'subject') || '(no subject)',
   };
 };

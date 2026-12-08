@@ -24,7 +24,7 @@ const thread = ({
             { name: 'From', value: from },
           ],
         },
-        snippet: 'Hello',
+        snippet: 'Say &quot;hi&quot; &amp; &#39;bye&#39; &lt;3',
       },
     ],
   });
@@ -77,6 +77,7 @@ test('loads thread metadata sorted newest-first with the profile historyId', asy
   expect(snapshot.threads.map(item => item.id)).toEqual(['t2', 't1']);
   expect(snapshot.threads[0]?.subject).toBe('Newer contract');
   expect(snapshot.threads[0]?.sender).toBe('Bob <bob@example.com>');
+  expect(snapshot.threads[0]?.snippet).toBe(`Say "hi" & 'bye' <3`);
 });
 
 test('marks an expired history cursor on 404 so the caller reloads a snapshot', async () => {

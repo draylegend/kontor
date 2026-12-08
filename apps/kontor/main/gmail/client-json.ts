@@ -14,21 +14,14 @@ const DesktopClientJson = Type.Object({
 // (`installed`) accept the loopback redirect.
 const WebClientJson = Type.Object({ web: Type.Object({}) });
 
-const parseJson = (jsonText: string): unknown => {
-  try {
-    return JSON.parse(jsonText);
-  } catch {
-    throw new Error('Invalid JSON: download the Desktop app OAuth client JSON from Google Cloud');
-  }
-};
-
 /**
  * Extracts `client_id` and `client_secret` from Google Cloud's downloaded OAuth JSON.
  * @param jsonText - Contents of `client_secret_*.json`.
  * @returns Validated OAuth client credentials.
  */
 export const parseClientJson = (jsonText: string): OAuthClient => {
-  const parsed = parseJson(jsonText);
+  // A file that is no JSON at all throws JSON.parse's own SyntaxError.
+  const parsed: unknown = JSON.parse(jsonText);
   if (Check(WebClientJson, parsed)) {
     throw new Error('This is a Web application client: create one of type Desktop app');
   }

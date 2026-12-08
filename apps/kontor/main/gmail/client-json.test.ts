@@ -22,7 +22,7 @@ test('rejects a Web application client, which Google redirects nowhere for a des
 });
 
 test('rejects invalid JSON, missing or padded credentials', () => {
-  expect(() => parseClientJson('not-json')).toThrow('Invalid JSON');
+  expect(() => parseClientJson('not-json')).toThrow(SyntaxError);
   const missing = { installed: { client_id: 'id' } };
   expect(() => parseClientJson(JSON.stringify(missing))).toThrow('Desktop app OAuth client JSON');
   const padded = { installed: { client_id: ' id ', client_secret: 'secret' } };

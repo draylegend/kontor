@@ -4,7 +4,7 @@
 
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Button } from '@ui-sdk/angular/button';
-import { Field, FieldDescription, FieldLabel } from '@ui-sdk/angular/field';
+import { Field, FieldLabel } from '@ui-sdk/angular/field';
 import { Input } from '@ui-sdk/angular/input';
 
 import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
@@ -29,7 +29,7 @@ const message = (error: unknown): string => {
 @Component({
   selector: 'main[feature=inbox]',
   host: { class: 'flex flex-col gap-4 overflow-y-auto p-6' },
-  imports: [Button, Field, FieldDescription, FieldLabel, Input],
+  imports: [Button, Field, FieldLabel, Input],
   template: `
     <div class="flex items-center justify-between gap-4">
       <h1 class="text-xl font-semibold">Inbox</h1>

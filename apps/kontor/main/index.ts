@@ -1,6 +1,13 @@
-import { BrowserView, BrowserWindow, Updater } from 'electrobun/main';
+import { BrowserView, BrowserWindow, Updater, Utils } from 'electrobun/main';
 
 import { DEV_SERVER_URL } from './dev-server.ts';
+import {
+  cancelGmailConnect,
+  connectGmail,
+  disconnectGmail,
+  isGmailConnected,
+} from './gmail/sign-in.ts';
+import { GmailSync } from './gmail/sync.ts';
 import type { WindowSchema } from './window-schema.ts';
 
 const WIDTH = 1200;
@@ -47,12 +54,41 @@ const mainViewUrl = async (): Promise<string> => {
   return BUILT_URL;
 };
 
-// The page draws its own title bar and drives the window through these requests (window-schema.ts).
+let windowReady = false;
+
+const sync = new GmailSync(state => {
+  if (windowReady) {
+    rpc.send.gmailState(state);
+  }
+});
+
+// The page draws its own title bar and drives the window and Gmail sync through these requests.
 const rpc = BrowserView.defineRPC<WindowSchema>({
   handlers: {
     requests: {
+      cancelGmailConnect: () => {
+        cancelGmailConnect();
+      },
+      changeGmailLabel: action => sync.changeLabel(action),
       close: () => {
         window.close();
+      },
+      connectGmail: async input => {
+        await connectGmail(input, Utils.openExternal);
+        return sync.start();
+      },
+      disconnectGmail: async () => {
+        sync.stop();
+        await disconnectGmail();
+        return sync.state();
+      },
+      gmailConnected: isGmailConnected,
+      gmailState: () => {
+        const current = sync.state();
+        if (current.connected) {
+          return current;
+        }
+        return sync.start();
       },
       minimize: () => {
         window.minimize();
@@ -78,8 +114,11 @@ const window = new BrowserWindow({
   titleBarStyle: 'hiddenInset',
   url: await mainViewUrl(),
 });
+windowReady = true;
 // Also covers maximizing by the system (a double click, snapping), not only by the page.
 window.on('resize', () => {
   rpc.send.maximized(window.isMaximized());
 });
 window.activate();
+// Starts quiet background sync if Gmail was connected earlier; stays idle when unconfigured.
+void sync.start();

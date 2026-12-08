@@ -3,6 +3,7 @@
 // label changes. Polling, not Cloud Pub/Sub push: push needs Cloud Billing, the broad `pubsub`
 // scope and IAM changes in the user's project; every 2.5 s is close enough to real time.
 
+import { errorText } from '../../shared/error-text.ts';
 import { findKontorLabelId, listHistoryChanges, listKontorThreads } from './gmail-api.ts';
 import { getGmailSession } from './sign-in.ts';
 import type { GmailState } from './types.ts';
@@ -40,13 +41,6 @@ export const DISCONNECTED_STATE: GmailState = {
 };
 
 const LIVE = { connected: true, error: '', mode: 'polling' } as const;
-
-const errorText = (error: unknown): string => {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
-};
 
 const now = (): string => new Date().toISOString();
 

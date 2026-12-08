@@ -1,6 +1,7 @@
 // Minimal Gmail REST v1 client over `fetch`: label lookup, thread metadata for threads labeled
 // `Kontor`, and the `history.list` cursor check.
 
+import { field, list, str } from '../../shared/json.ts';
 import type { GmailThreadSummary } from './types.ts';
 
 export type { GmailThreadSummary } from './types.ts';
@@ -23,33 +24,6 @@ export interface ThreadSnapshot {
 export type HistoryDelta =
   | { readonly changed: boolean; readonly expired: false; readonly historyId: string }
   | { readonly expired: true };
-
-// Google's JSON read field by field: a missing or mistyped field reads as empty.
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null;
-
-const field = (value: unknown, key: string): unknown => {
-  if (isRecord(value)) {
-    return value[key];
-  }
-  return undefined;
-};
-
-const str = (value: unknown, key: string): string => {
-  const found = field(value, key);
-  if (typeof found === 'string') {
-    return found;
-  }
-  return '';
-};
-
-const list = (value: unknown, key: string): readonly unknown[] => {
-  const found = field(value, key);
-  if (Array.isArray(found)) {
-    return found;
-  }
-  return [];
-};
 
 // The parsed body; `undefined` for 404 (a deleted thread, an expired history cursor).
 const getJson = async (

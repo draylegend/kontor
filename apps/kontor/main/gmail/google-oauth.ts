@@ -1,6 +1,7 @@
 // Google OAuth for desktop apps: loopback redirect and PKCE
 // (developers.google.com/identity/protocols/oauth2/native-app).
 
+import { field, str } from '../../shared/json.ts';
 import type { OAuthClient } from './types.ts';
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -50,32 +51,24 @@ export const consentUrl = (client: OAuthClient, signIn: SignIn): string => {
 };
 
 const refreshTokenOf = (body: unknown): string => {
-  if (
-    typeof body === 'object' &&
-    body !== null &&
-    'refresh_token' in body &&
-    typeof body.refresh_token === 'string'
-  ) {
-    return body.refresh_token;
+  const token = str(body, 'refresh_token');
+  if (token === '') {
+    throw new Error('Google answered without a refresh token');
   }
-  throw new Error('Google answered without a refresh token');
+  return token;
 };
 
 const accessGrantOf = (body: unknown): AccessGrant => {
-  if (
-    typeof body === 'object' &&
-    body !== null &&
-    'access_token' in body &&
-    typeof body.access_token === 'string' &&
-    body.access_token !== ''
-  ) {
-    let seconds = DEFAULT_EXPIRES_IN_SECONDS;
-    if ('expires_in' in body && typeof body.expires_in === 'number' && body.expires_in > 0) {
-      seconds = body.expires_in;
-    }
-    return { accessToken: body.access_token, expiresInMs: seconds * MS_PER_SECOND };
+  const accessToken = str(body, 'access_token');
+  if (accessToken === '') {
+    throw new Error('Google answered without an access token');
   }
-  throw new Error('Google answered without an access token');
+  const expiresIn = field(body, 'expires_in');
+  let seconds = DEFAULT_EXPIRES_IN_SECONDS;
+  if (typeof expiresIn === 'number' && expiresIn > 0) {
+    seconds = expiresIn;
+  }
+  return { accessToken, expiresInMs: seconds * MS_PER_SECOND };
 };
 
 /**

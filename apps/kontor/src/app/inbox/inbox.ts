@@ -8,6 +8,7 @@ import { Field, FieldLabel } from '@ui-sdk/angular/field';
 import { Input } from '@ui-sdk/angular/input';
 
 import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
+import { errorText } from '../../../shared/error-text.ts';
 import { GMAIL } from './gmail.ts';
 
 const EMPTY_STATE: GmailState = {
@@ -17,13 +18,6 @@ const EMPTY_STATE: GmailState = {
   lastSyncedAt: '',
   mode: 'idle',
   threads: [],
-};
-
-const message = (error: unknown): string => {
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return String(error);
 };
 
 @Component({
@@ -211,7 +205,7 @@ export class Inbox {
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly input = 'rounded-md border border-border bg-background px-2 py-1.5';
-  protected readonly text = message;
+  protected readonly text = errorText;
 
   // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- resets the file picker
   protected async importFile(fileInput: HTMLInputElement): Promise<void> {
@@ -230,7 +224,7 @@ export class Inbox {
     try {
       this.localState.set(await this.gmail.connect(client));
     } catch (error) {
-      const detail = message(error);
+      const detail = errorText(error);
       if (!detail.includes('cancelled')) {
         this.error.set(detail);
       }
@@ -250,7 +244,7 @@ export class Inbox {
     try {
       this.localState.set(await this.gmail.refresh());
     } catch (error) {
-      this.error.set(message(error));
+      this.error.set(errorText(error));
     } finally {
       this.busy.set(false);
     }

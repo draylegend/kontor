@@ -1,18 +1,8 @@
 // Parses the OAuth client JSON downloaded from Google Cloud (`{ "installed": { ... } }`), so the
 // user picks or pastes one file instead of copying fields by hand; also trims manual credentials.
 
+import { field, isRecord, str } from '../../shared/json.ts';
 import type { OAuthClient } from './google-oauth.ts';
-
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === 'object' && value !== null;
-
-const stringField = (record: Readonly<Record<string, unknown>>, key: string): string => {
-  const value = record[key];
-  if (typeof value === 'string') {
-    return value.trim();
-  }
-  return '';
-};
 
 /**
  * Normalizes and validates manual OAuth client fields.
@@ -48,15 +38,15 @@ export const parseClientJson = (jsonText: string): OAuthClient => {
   }
   // A Web application client fails later with redirect_uri_mismatch: only Desktop app clients
   // (`installed`) accept the loopback redirect.
-  if (isRecord(parsed['web'])) {
+  if (isRecord(field(parsed, 'web'))) {
     throw new Error('This is a Web application client: create one of type Desktop app');
   }
-  let block = parsed;
-  if (isRecord(parsed['installed'])) {
-    block = parsed['installed'];
+  let block: unknown = parsed;
+  if (isRecord(field(parsed, 'installed'))) {
+    block = field(parsed, 'installed');
   }
   return normalizeClient({
-    id: stringField(block, 'client_id'),
-    secret: stringField(block, 'client_secret'),
+    id: str(block, 'client_id'),
+    secret: str(block, 'client_secret'),
   });
 };

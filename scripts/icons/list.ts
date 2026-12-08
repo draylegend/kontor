@@ -5,7 +5,7 @@
 const MARKS = { false: '// Unused: ', true: '' } as const;
 const ENTRY = /^(?<indent>\s*)(?<mark>\/\/ Unused: )?(?<name>[A-Za-z]\w*): '(?<path>[^']*)',$/u;
 
-interface IconEntry {
+export interface IconEntry {
   readonly name: string;
   readonly path: string;
   readonly unused: boolean;
@@ -16,7 +16,7 @@ interface IconEntry {
  * @param text - The icon list's source.
  * @returns One entry per icon, in file order.
  */
-const parseIcons = (text: string): IconEntry[] => {
+export const parseIcons = (text: string): IconEntry[] => {
   const icons: IconEntry[] = [];
   for (const line of text.split('\n')) {
     const groups = ENTRY.exec(line)?.groups;
@@ -53,11 +53,8 @@ const markLine = (line: string, named: readonly string[]): string => {
  * @param named - The names found in the app's code.
  * @returns The new source; the same text when nothing changes.
  */
-const markUnused = (text: string, named: readonly string[]): string =>
+export const markUnused = (text: string, named: readonly string[]): string =>
   text
     .split('\n')
     .map(line => markLine(line, named))
     .join('\n');
-
-export { markUnused, parseIcons };
-export type { IconEntry };

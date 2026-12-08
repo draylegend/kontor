@@ -1,11 +1,11 @@
 // The app's modules in sidebar order; each gets a route of the same path.
 
-interface Section {
+export interface Section {
   readonly label: string;
   readonly path: string;
 }
 
-const SECTIONS: readonly Section[] = [
+export const SECTIONS: readonly Section[] = [
   { label: 'Leads', path: 'leads' },
   { label: 'Inbox', path: 'inbox' },
   { label: 'Contacts', path: 'contacts' },
@@ -14,5 +14,3 @@ const SECTIONS: readonly Section[] = [
   { label: 'Calendar', path: 'calendar' },
   { label: 'Payments', path: 'payments' },
 ];
-
-export { SECTIONS, type Section };

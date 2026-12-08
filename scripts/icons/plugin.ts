@@ -12,7 +12,7 @@ import type { Plugin } from 'vite';
 import { parseIcons } from './list.ts';
 import { iconUses } from './uses.ts';
 
-interface IconPluginOptions {
+export interface IconPluginOptions {
   /** The icon list: one `name: 'path',` per line (list.ts). */
   readonly list: string;
   /** The module that exports `PATHS`, the Map the icons register in. */
@@ -47,7 +47,7 @@ const readIcons = (list: string): Map<string, string> =>
  * @param options - Where the icon list, the registry and the code live.
  * @returns The plugin.
  */
-const iconPlugin = (options: IconPluginOptions): Plugin => {
+export const iconPlugin = (options: IconPluginOptions): Plugin => {
   const { list, registry, source } = options;
   return {
     // Hook filters pick the modules, so a hook runs only where it has work (rolldown.rs/apis/plugin-api/hook-filters).
@@ -91,6 +91,3 @@ const iconPlugin = (options: IconPluginOptions): Plugin => {
     },
   };
 };
-
-export { iconPlugin };
-export type { IconPluginOptions };

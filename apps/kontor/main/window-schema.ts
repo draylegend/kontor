@@ -4,7 +4,7 @@
 
 import type { RPCSchema } from 'electrobun/rpc';
 
-import type { ClientInput, GmailState } from './gmail/types.ts';
+import type { GmailState, OAuthClient } from './gmail/types.ts';
 
 export interface WindowSchema {
   readonly bun: RPCSchema<{
@@ -12,7 +12,7 @@ export interface WindowSchema {
       cancelGmailConnect: { params: undefined; response: undefined };
       close: { params: undefined; response: undefined };
       // Credentials go in, live state comes back: secrets and tokens stay in the main process.
-      connectGmail: { params: ClientInput; response: GmailState };
+      connectGmail: { params: OAuthClient; response: GmailState };
       disconnectGmail: { params: undefined; response: GmailState };
       gmailConnected: { params: undefined; response: boolean };
       gmailState: { params: undefined; response: GmailState };

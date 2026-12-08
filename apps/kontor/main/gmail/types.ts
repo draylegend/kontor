@@ -1,7 +1,7 @@
 // Environment-neutral Gmail types shared between the main process (`main/gmail`) and the browser
 // page (`src/app/inbox`) over RPC, so the page's DOM tsconfig never pulls Bun-only modules.
 
-export type { ClientInput, OAuthClient } from '../../shared/oauth-client.ts';
+export type { OAuthClient } from '../../shared/oauth-client.ts';
 
 export interface GmailThreadSummary {
   readonly historyId: string;

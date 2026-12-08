@@ -5,15 +5,12 @@
 
 import { Check } from 'typebox/value';
 
-import { ClientInputSchema } from '../../shared/oauth-client.ts';
-import { parseClientJson } from './client-json.ts';
+import { OAuthClientSchema } from '../../shared/oauth-client.ts';
 import { consentUrl, exchangeCode, refreshAccessToken } from './google-oauth.ts';
 import { clearOAuthSecrets, readSecret, writeSecret } from './keychain.ts';
 import { listenForCode } from './loopback.ts';
 import { createPkce } from './pkce.ts';
-import type { ClientInput, OAuthClient } from './types.ts';
-
-export type { ClientInput } from './types.ts';
+import type { OAuthClient } from './types.ts';
 
 // Refresh one minute early so an API call never starts with an expiring bearer token.
 const EXPIRY_SAFETY_MS = 60_000;
@@ -31,12 +28,9 @@ interface CachedToken {
 const live: { cancel?: () => void; token?: CachedToken } = {};
 
 // The page's input crosses RPC unchecked: its type is only a promise.
-const parseInput = (input: ClientInput): OAuthClient => {
-  if (!Check(ClientInputSchema, input)) {
-    throw new Error('Expected OAuth client fields or a client JSON file');
-  }
-  if ('json' in input) {
-    return parseClientJson(input.json);
+const checkClient = (input: OAuthClient): OAuthClient => {
+  if (!Check(OAuthClientSchema, input)) {
+    throw new Error('Client ID and client secret are required, without spaces');
   }
   return input;
 };
@@ -144,8 +138,8 @@ export const isGmailConnected = async (): Promise<boolean> =>
  * @param input - Google Cloud OAuth client JSON or manual fields.
  * @param openBrowser - Opens Google's sign-in page.
  */
-export const connectGmail = async (input: ClientInput, openBrowser: OpenBrowser): Promise<void> => {
-  const client = parseInput(input);
+export const connectGmail = async (input: OAuthClient, openBrowser: OpenBrowser): Promise<void> => {
+  const client = checkClient(input);
   const token = await askGoogle(client, openBrowser);
   delete live.token;
   // Only a client that signed in is kept, so a mistyped one never counts as connected.

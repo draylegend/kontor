@@ -9,7 +9,8 @@ import { Input } from '@ui-sdk/angular/input';
 
 import type { GmailState } from '../../../main/gmail/types.ts';
 import { errorText } from '../../../shared/error-text.ts';
-import type { ClientInput } from '../../../shared/oauth-client.ts';
+import { clientFromJson } from '../../../shared/oauth-client.ts';
+import type { OAuthClient } from '../../../shared/oauth-client.ts';
 import { GMAIL } from './gmail.ts';
 
 const EMPTY_STATE: GmailState = {
@@ -216,10 +217,14 @@ export class Inbox {
     if (file === undefined) {
       return;
     }
-    await this.connect({ json: await file.text() });
+    try {
+      await this.connect(clientFromJson(await file.text()));
+    } catch (error) {
+      this.error.set(errorText(error));
+    }
   }
 
-  protected async connect(client: ClientInput): Promise<void> {
+  protected async connect(client: OAuthClient): Promise<void> {
     this.busy.set(true);
     this.error.set('');
     try {

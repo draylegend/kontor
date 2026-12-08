@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { expect, test } from 'vitest';
 
-import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
+import type { GmailState, OAuthClient } from '../../../main/gmail/types.ts';
 import { GMAIL } from './gmail.ts';
 import type { Gmail } from './gmail.ts';
 import { Inbox } from './inbox.ts';
@@ -37,7 +37,7 @@ const CONNECTED: GmailState = {
 
 interface Rendered {
   readonly cancelled: () => number;
-  readonly clients: readonly ClientInput[];
+  readonly clients: readonly OAuthClient[];
   readonly push: (next: GmailState) => void;
   readonly root: HTMLElement;
   readonly settle: () => Promise<void>;
@@ -50,7 +50,7 @@ const fakeGmail = (
   available: boolean,
   hang: boolean,
 ): Gmail & Omit<Rendered, 'root' | 'settle'> => {
-  const clients: ClientInput[] = [];
+  const clients: OAuthClient[] = [];
   const calls = { cancel: 0 };
   // oxlint-disable-next-line unicorn/no-useless-undefined -- signal() needs an initial value
   const live = signal<GmailState | undefined>(undefined);

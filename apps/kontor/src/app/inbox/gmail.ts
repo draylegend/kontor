@@ -5,8 +5,8 @@ import { InjectionToken } from '@angular/core';
 import type { Signal } from '@angular/core';
 import { Check } from 'typebox/value';
 
-import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
-import { ClientInputSchema } from '../../../shared/oauth-client.ts';
+import type { GmailState, OAuthClient } from '../../../main/gmail/types.ts';
+import { OAuthClientSchema } from '../../../shared/oauth-client.ts';
 import { DESKTOP, MAIN_PROCESS, gmailPushedState } from '../main-process.ts';
 
 // Initial token/sync checks talk to Google; longer than Electrobun's default RPC timeout (1 s).
@@ -24,7 +24,7 @@ const IDLE_STATE: GmailState = {
 export interface Gmail {
   readonly available: boolean;
   readonly cancel: () => Promise<void>;
-  readonly connect: (input: ClientInput) => Promise<GmailState>;
+  readonly connect: (input: OAuthClient) => Promise<GmailState>;
   readonly disconnect: () => Promise<GmailState>;
   readonly liveState: Signal<GmailState | undefined>;
   readonly loadState: () => Promise<GmailState>;
@@ -38,7 +38,7 @@ const electrobunGmail = (): Gmail => ({
   },
   connect: async input => {
     // The same schema the main process checks: a mistake shows at once, without a round trip.
-    if (!Check(ClientInputSchema, input)) {
+    if (!Check(OAuthClientSchema, input)) {
       throw new Error('Client ID and client secret are required, without spaces');
     }
     return (

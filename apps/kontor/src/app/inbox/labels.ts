@@ -1,7 +1,7 @@
 // The Gmail labels: pick the one to show, create, rename and delete them in Gmail; Gmail's own
 // labels (Inbox, Sent...) can only be shown. Reads the live state and sends changes itself, with
 // no inputs or outputs: vite-plugin-ngp's template type check imports a component with bindings by
-// a broken `//?/C:/...` path on Windows.
+// a broken `//?/C:/...` path on Windows (remove after push-based/vite-plugin-ngp#185).
 
 import { Component, computed, inject, signal } from '@angular/core';
 import { Button } from '@ui-sdk/angular/button';

@@ -1,0 +1,50 @@
+// Gmail, as requests and live state messages from the main process, which holds the client and the
+// tokens (main/gmail). Behind an InjectionToken, so tests get a stand-in.
+
+import { InjectionToken } from '@angular/core';
+import type { Signal } from '@angular/core';
+
+import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
+import { DESKTOP, MAIN_PROCESS, gmailPushedState } from '../main-process.ts';
+
+// Initial token/sync checks talk to Google; longer than Electrobun's default RPC timeout (1 s).
+const CHECK_MS = 30_000;
+
+const IDLE_STATE: GmailState = {
+  connected: false,
+  error: '',
+  labelMissing: false,
+  lastSyncedAt: '',
+  mode: 'idle',
+  threads: [],
+};
+
+export interface Gmail {
+  readonly available: boolean;
+  readonly cancel: () => Promise<void>;
+  readonly connect: (input: ClientInput) => Promise<GmailState>;
+  readonly disconnect: () => Promise<GmailState>;
+  readonly liveState: Signal<GmailState | undefined>;
+  readonly loadState: () => Promise<GmailState>;
+  readonly refresh: () => Promise<GmailState>;
+}
+
+const electrobunGmail = (): Gmail => ({
+  available: DESKTOP,
+  cancel: async () => {
+    await MAIN_PROCESS?.request.cancelGmailConnect();
+  },
+  connect: async input =>
+    (await MAIN_PROCESS?.request.connectGmail(input, { maxRequestTime: Infinity })) ?? IDLE_STATE,
+  disconnect: async () =>
+    (await MAIN_PROCESS?.request.disconnectGmail(undefined, { maxRequestTime: CHECK_MS })) ??
+    IDLE_STATE,
+  liveState: gmailPushedState,
+  loadState: async () =>
+    (await MAIN_PROCESS?.request.gmailState(undefined, { maxRequestTime: CHECK_MS })) ?? IDLE_STATE,
+  refresh: async () =>
+    (await MAIN_PROCESS?.request.refreshGmail(undefined, { maxRequestTime: CHECK_MS })) ??
+    IDLE_STATE,
+});
+
+export const GMAIL = new InjectionToken<Gmail>('GMAIL', { factory: electrobunGmail });

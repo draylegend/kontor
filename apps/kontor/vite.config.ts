@@ -55,6 +55,8 @@ export default {
     // Happy-dom: the app runs only in a browser window (no SSR), so a DOM stand-in fits; the
     // plugin docs list it as untested, it was chosen over jsdom after the specs passed here.
     environment: 'happy-dom',
+    // Only the page's specs: main/ has Bun tests of its own (moon task test-main).
+    include: ['src/**/*.spec.ts'],
     setupFiles: ['src/test-setup.ts'],
   },
   // Sp00ky's workers import modules, so they are bundled as ES modules (Vite's default is IIFE).

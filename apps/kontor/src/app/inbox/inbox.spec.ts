@@ -1,0 +1,169 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { expect, test } from 'vitest';
+
+import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
+import { GMAIL } from './gmail.ts';
+import type { Gmail } from './gmail.ts';
+import { Inbox } from './inbox.ts';
+
+const DISCONNECTED: GmailState = {
+  connected: false,
+  error: '',
+  labelMissing: false,
+  lastSyncedAt: '',
+  mode: 'idle',
+  threads: [],
+};
+
+const CONNECTED: GmailState = {
+  connected: true,
+  error: '',
+  labelMissing: false,
+  lastSyncedAt: '2026-12-08T12:00:00.000Z',
+  mode: 'polling',
+  threads: [
+    {
+      historyId: '10',
+      id: 't1',
+      lastMessageAt: '2026-12-08T12:00:00.000Z',
+      messageCount: 2,
+      sender: 'Client <client@example.com>',
+      snippet: 'Contract looks good',
+      subject: 'Project kickoff',
+    },
+  ],
+};
+
+interface Rendered {
+  readonly cancelled: () => number;
+  readonly clients: readonly ClientInput[];
+  readonly push: (next: GmailState) => void;
+  readonly root: HTMLElement;
+  readonly settle: () => Promise<void>;
+}
+
+// A stand-in for the main process: answers with `initial` (or fails with it) first, records calls, pushes live
+// updates; with `hang`, sign-in waits until it is cancelled.
+const fakeGmail = (
+  initial: GmailState | Readonly<Error>,
+  available: boolean,
+  hang: boolean,
+): Gmail & Omit<Rendered, 'root' | 'settle'> => {
+  const clients: ClientInput[] = [];
+  const calls = { cancel: 0 };
+  // oxlint-disable-next-line unicorn/no-useless-undefined -- signal() needs an initial value
+  const live = signal<GmailState | undefined>(undefined);
+  const pending = Promise.withResolvers<GmailState>();
+  let signedIn = Promise.resolve(CONNECTED);
+  if (hang) {
+    signedIn = pending.promise;
+  }
+  return {
+    available,
+    cancel: () => {
+      calls.cancel += 1;
+      if (hang) {
+        pending.reject(new Error('Google sign-in cancelled'));
+      }
+      return Promise.resolve();
+    },
+    cancelled: () => calls.cancel,
+    clients,
+    connect: client => {
+      clients.push(client);
+      return signedIn;
+    },
+    disconnect: () => {
+      live.set(DISCONNECTED);
+      return Promise.resolve(DISCONNECTED);
+    },
+    liveState: live.asReadonly(),
+    loadState: () => {
+      if ('message' in initial) {
+        return Promise.reject(initial);
+      }
+      return Promise.resolve(initial);
+    },
+    push: next => {
+      live.set(next);
+    },
+    refresh: () => Promise.resolve(CONNECTED),
+  };
+};
+
+// Renders the page with a stand-in for the main process.
+const render = async (
+  initial: GmailState | Readonly<Error>,
+  available = true,
+  hang = false,
+): Promise<Rendered> => {
+  const gmail = fakeGmail(initial, available, hang);
+  TestBed.configureTestingModule({ providers: [{ provide: GMAIL, useValue: gmail }] });
+  const fixture = TestBed.createComponent(Inbox);
+  await fixture.whenStable();
+  const root: unknown = fixture.nativeElement;
+  if (!(root instanceof HTMLElement)) {
+    throw new TypeError('the component did not render an element');
+  }
+  return { ...gmail, root, settle: () => fixture.whenStable() };
+};
+
+// Types an OAuth client into the manual fields and submits the form.
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a DOM element
+const submitClient = (root: HTMLElement, id: string, secret: string): void => {
+  const [, idInput, secretInput] = root.querySelectorAll('input');
+  if (idInput === undefined || secretInput === undefined) {
+    throw new TypeError('no client inputs');
+  }
+  idInput.value = id;
+  secretInput.value = secret;
+  root.querySelector('form')?.requestSubmit();
+};
+
+test('says Gmail needs the desktop app in the web version', async () => {
+  const { root } = await render(DISCONNECTED, false);
+  expect(root.textContent).toContain('desktop app');
+  expect(root.querySelector('form')).toBeNull();
+});
+
+test('shows live threads and lets the user disconnect once Gmail is connected', async () => {
+  const { root, settle } = await render(CONNECTED);
+  expect(root.textContent).toContain('Project kickoff');
+  expect(root.querySelector('form')).toBeNull();
+  root.querySelector<HTMLButtonElement>('[data-action="disconnect"]')?.click();
+  await settle();
+  expect(root.querySelector('form')).not.toBeNull();
+});
+
+test('trims manual inputs, sends them to the main process, then renders the threads', async () => {
+  const { clients, root, settle } = await render(DISCONNECTED);
+  const [, id, secret] = root.querySelectorAll('input');
+  if (id === undefined || secret === undefined) {
+    throw new TypeError('no client inputs');
+  }
+  id.value = '  id  ';
+  secret.value = ' secret\n';
+  root.querySelector('form')?.requestSubmit();
+  await settle();
+  expect(clients).toStrictEqual([{ id: 'id', secret: 'secret' }]);
+  expect(root.textContent).toContain('Project kickoff');
+});
+
+test('still renders the sign-in form and recovery buttons when the initial check fails', async () => {
+  const { root } = await render(new Error('401 invalid_client'));
+  expect(root.textContent).toContain('401 invalid_client');
+  expect(root.querySelector('form')).not.toBeNull();
+  expect(root.querySelector('[data-action="reset"]')).not.toBeNull();
+});
+
+test('lets the user cancel an in-flight browser sign-in instead of locking for 10 minutes', async () => {
+  const { cancelled, root, settle } = await render(DISCONNECTED, true, true);
+  submitClient(root, 'typo-id', 'secret');
+  await settle();
+  const cancelButton = root.querySelector<HTMLButtonElement>('[data-action="cancel"]');
+  expect(cancelButton).not.toBeNull();
+  cancelButton?.click();
+  await settle();
+  expect(cancelled()).toBe(1);
+});

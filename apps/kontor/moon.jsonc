@@ -93,9 +93,15 @@
       "deps": ["prepare"],
       "inputs": ["@group(sources)"],
     },
+    // The main process runs on Bun, so its tests run on Bun's own runner.
+    "test-main": {
+      "command": "bun test ./main",
+      "deps": ["prepare"],
+      "inputs": ["@group(sources)"],
+    },
     // Inputs of its deps, so `--affected` marks it (reason: root moon.jsonc, `verify`).
     "verify": {
-      "deps": ["check", "check-main", "icons", "build", "test"],
+      "deps": ["check", "check-main", "icons", "build", "test", "test-main"],
       "inputs": ["@group(sources)"],
     },
   },

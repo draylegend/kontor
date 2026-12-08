@@ -19,7 +19,11 @@ concurrency:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       # Actions are pinned to a full commit SHA (a tag can be moved); the comment names the release.
@@ -41,7 +45,9 @@ jobs:
           # Without a local `dev` branch, moon needs the remote one as its base.
           MOON_BASE: origin/dev
       # The title comes via env, never interpolated into the command (script injection).
+      # Checked once on Linux: the title does not depend on the runner OS.
       - name: pr title
+        if: matrix.os == 'ubuntu-latest'
         env:
           TITLE: ${{ github.event.pull_request.title }}
         run: >-

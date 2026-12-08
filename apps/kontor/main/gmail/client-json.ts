@@ -1,21 +1,30 @@
 // Parses the OAuth client JSON downloaded from Google Cloud (`{ "installed": { ... } }`), so the
 // user picks or pastes one file instead of copying fields by hand; also trims manual credentials.
 
-import { field, isRecord, str } from '../../shared/json.ts';
-import type { OAuthClient } from './google-oauth.ts';
+import { Type } from 'typebox';
+import { Check } from 'typebox/value';
+
+import { OAuthClientSchema } from '../../shared/oauth-client.ts';
+import type { OAuthClient } from '../../shared/oauth-client.ts';
+
+const DesktopClientJson = Type.Object({
+  installed: Type.Object({ client_id: Type.String(), client_secret: Type.String() }),
+});
+// A Web application client fails later with redirect_uri_mismatch: only Desktop app clients
+// (`installed`) accept the loopback redirect.
+const WebClientJson = Type.Object({ web: Type.Object({}) });
 
 /**
- * Normalizes and validates manual OAuth client fields.
- * @param client - Raw client fields from the form.
+ * Trims and validates OAuth client fields.
+ * @param client - Client fields as entered.
  * @returns Trimmed client credentials.
  */
 export const normalizeClient = (client: OAuthClient): OAuthClient => {
-  const id = client.id.trim();
-  const secret = client.secret.trim();
-  if (id === '' || secret === '') {
-    throw new Error('Client ID and client secret are required');
+  const trimmed = { id: client.id.trim(), secret: client.secret.trim() };
+  if (!Check(OAuthClientSchema, trimmed)) {
+    throw new Error('Client ID and client secret are required, without spaces');
   }
-  return { id, secret };
+  return trimmed;
 };
 
 const parseJson = (jsonText: string): unknown => {
@@ -33,20 +42,14 @@ const parseJson = (jsonText: string): unknown => {
  */
 export const parseClientJson = (jsonText: string): OAuthClient => {
   const parsed = parseJson(jsonText);
-  if (!isRecord(parsed)) {
-    throw new Error('Expected a Google OAuth client JSON object');
-  }
-  // A Web application client fails later with redirect_uri_mismatch: only Desktop app clients
-  // (`installed`) accept the loopback redirect.
-  if (isRecord(field(parsed, 'web'))) {
+  if (Check(WebClientJson, parsed)) {
     throw new Error('This is a Web application client: create one of type Desktop app');
   }
-  let block: unknown = parsed;
-  if (isRecord(field(parsed, 'installed'))) {
-    block = field(parsed, 'installed');
+  if (!Check(DesktopClientJson, parsed)) {
+    throw new Error('Expected the Desktop app OAuth client JSON from Google Cloud');
   }
   return normalizeClient({
-    id: str(block, 'client_id'),
-    secret: str(block, 'client_secret'),
+    id: parsed.installed.client_id,
+    secret: parsed.installed.client_secret,
   });
 };

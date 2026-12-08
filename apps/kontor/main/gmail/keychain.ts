@@ -2,8 +2,10 @@
 // Keychain, Linux libsecret): every user has one, no other app to install or account to share. The
 // OAuth client is the one the user imported in the app; the refresh token is written on sign-in.
 
+import { Type } from 'typebox';
+import { Check } from 'typebox/value';
+
 import { errorText } from '../../shared/error-text.ts';
-import { field } from '../../shared/json.ts';
 
 const SERVICE = 'dev.draylegend.kontor.gmail';
 
@@ -11,8 +13,10 @@ const SECRETS = ['client_id', 'client_secret', 'refresh_token'] as const;
 
 export type Secret = (typeof SECRETS)[number];
 
+const PlatformError = Type.Object({ code: Type.Literal('ERR_SECRETS_PLATFORM_ERROR') });
+
 const explainPlatformError = (error: unknown): never => {
-  if (field(error, 'code') === 'ERR_SECRETS_PLATFORM_ERROR') {
+  if (Check(PlatformError, error)) {
     throw new Error(
       `System credential store is unavailable (${errorText(error)}). On Linux, install libsecret and run a Secret Service keyring (GNOME Keyring or KWallet).`,
       { cause: error },

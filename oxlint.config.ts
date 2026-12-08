@@ -23,11 +23,9 @@ export default {
   rules: {
     // A comment line that continues the previous one goes on lowercase, as in normal prose.
     'eslint/capitalized-comments': ['error', 'always', { ignoreConsecutiveComments: true }],
-    // Angular decorators are capitalized calls by design; other capitalized calls still need `new`.
-    'eslint/new-cap': [
-      'error',
-      { capIsNewExceptionPattern: '^(Component|Directive|Injectable|Pipe|Service)$' },
-    ],
+    // Capitalized calls are APIs by design (Angular decorators, TypeBox's `Type.Object`, `Check`),
+    // so only `new` on a lowercase name is checked.
+    'eslint/new-cap': ['error', { capIsNew: false }],
     // Import-type-specifier-style wants types in their own `import type`, which this rule would
     // count as a duplicate of the value import from the same module.
     'eslint/no-duplicate-imports': ['error', { allowSeparateTypeImports: true }],

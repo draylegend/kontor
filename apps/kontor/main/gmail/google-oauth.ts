@@ -1,7 +1,9 @@
 // Google OAuth for desktop apps: loopback redirect and PKCE
 // (developers.google.com/identity/protocols/oauth2/native-app).
 
-import { field, str } from '../../shared/json.ts';
+import { Type } from 'typebox';
+import { Check } from 'typebox/value';
+
 import type { OAuthClient } from './types.ts';
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -50,25 +52,25 @@ export const consentUrl = (client: OAuthClient, signIn: SignIn): string => {
   return url.href;
 };
 
+const RefreshGrantJson = Type.Object({ refresh_token: Type.String({ minLength: 1 }) });
+const AccessGrantJson = Type.Object({
+  access_token: Type.String({ minLength: 1 }),
+  expires_in: Type.Optional(Type.Number({ exclusiveMinimum: 0 })),
+});
+
 const refreshTokenOf = (body: unknown): string => {
-  const token = str(body, 'refresh_token');
-  if (token === '') {
+  if (!Check(RefreshGrantJson, body)) {
     throw new Error('Google answered without a refresh token');
   }
-  return token;
+  return body.refresh_token;
 };
 
 const accessGrantOf = (body: unknown): AccessGrant => {
-  const accessToken = str(body, 'access_token');
-  if (accessToken === '') {
+  if (!Check(AccessGrantJson, body)) {
     throw new Error('Google answered without an access token');
   }
-  const expiresIn = field(body, 'expires_in');
-  let seconds = DEFAULT_EXPIRES_IN_SECONDS;
-  if (typeof expiresIn === 'number' && expiresIn > 0) {
-    seconds = expiresIn;
-  }
-  return { accessToken, expiresInMs: seconds * MS_PER_SECOND };
+  const seconds = body.expires_in ?? DEFAULT_EXPIRES_IN_SECONDS;
+  return { accessToken: body.access_token, expiresInMs: seconds * MS_PER_SECOND };
 };
 
 /**

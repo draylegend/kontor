@@ -1,7 +1,10 @@
 // Minimal Gmail REST v1 client over `fetch`: label lookup, thread metadata for threads labeled
 // `Kontor`, and the `history.list` cursor check.
 
-import { field, list, str } from '../../shared/json.ts';
+import { Type } from 'typebox';
+import type { Static, TSchema } from 'typebox';
+import { Check } from 'typebox/value';
+
 import type { GmailThreadSummary } from './types.ts';
 
 export type { GmailThreadSummary } from './types.ts';
@@ -41,13 +44,45 @@ const getJson = async (
   return res.json();
 };
 
-const header = (message: unknown, name: string): string =>
-  str(
-    list(field(message, 'payload'), 'headers').find(
-      entry => str(entry, 'name').toLowerCase() === name,
-    ),
-    'value',
-  );
+// Gmail's answers, only the fields Kontor reads (https://developers.google.com/workspace/gmail/api/reference/rest).
+const LabelJson = Type.Object({ id: Type.String(), name: Type.String() });
+const LabelsJson = Type.Object({ labels: Type.Optional(Type.Array(LabelJson)) });
+const ProfileJson = Type.Object({ historyId: Type.String() });
+const ThreadIdJson = Type.Object({ id: Type.String() });
+const ThreadListJson = Type.Object({ threads: Type.Optional(Type.Array(ThreadIdJson)) });
+const HeaderJson = Type.Object({ name: Type.String(), value: Type.String() });
+const PayloadJson = Type.Object({ headers: Type.Optional(Type.Array(HeaderJson)) });
+const MessageJson = Type.Object({
+  internalDate: Type.Optional(Type.String()),
+  payload: Type.Optional(PayloadJson),
+  snippet: Type.Optional(Type.String()),
+});
+const ThreadJson = Type.Object({
+  historyId: Type.Optional(Type.String()),
+  id: Type.String(),
+  messages: Type.Optional(Type.Array(MessageJson)),
+  snippet: Type.Optional(Type.String()),
+});
+// Kontor only counts the records: any record means a change.
+const RecordsJson = Type.Array(Type.Unknown());
+const HistoryJson = Type.Object({
+  history: Type.Optional(RecordsJson),
+  historyId: Type.Optional(Type.String()),
+});
+
+type Message = Static<typeof MessageJson>;
+type Thread = Static<typeof ThreadJson>;
+
+const decode = <Schema extends TSchema>(schema: Schema, body: unknown): Static<Schema> => {
+  if (!Check(schema, body)) {
+    throw new Error('Gmail API answered in an unexpected shape');
+  }
+  return body;
+};
+
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a schema value
+const header = (message: Message | undefined, name: string): string =>
+  message?.payload?.headers?.find(entry => entry.name.toLowerCase() === name)?.value ?? '';
 
 const isoFromInternalDate = (internalDate: string): string => {
   const ms = Number(internalDate);
@@ -57,20 +92,17 @@ const isoFromInternalDate = (internalDate: string): string => {
   return '';
 };
 
-const parseThread = (raw: unknown): GmailThreadSummary | undefined => {
-  const id = str(raw, 'id');
-  if (id === '') {
-    return undefined;
-  }
-  const messages = list(raw, 'messages');
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a schema value
+const summaryOf = (thread: Thread): GmailThreadSummary => {
+  const messages = thread.messages ?? [];
   const last = messages.at(-1);
   return {
-    historyId: str(raw, 'historyId'),
-    id,
-    lastMessageAt: isoFromInternalDate(str(last, 'internalDate')),
+    historyId: thread.historyId ?? '',
+    id: thread.id,
+    lastMessageAt: isoFromInternalDate(last?.internalDate ?? ''),
     messageCount: messages.length,
     sender: header(last, 'from'),
-    snippet: str(last, 'snippet') || str(raw, 'snippet'),
+    snippet: (last?.snippet ?? '') || (thread.snippet ?? ''),
     subject: header(messages[0], 'subject') || '(no subject)',
   };
 };
@@ -85,11 +117,11 @@ export const findKontorLabelId = async (
   accessToken: string,
   signal: Readonly<AbortSignal>,
 ): Promise<string> => {
-  const labels = list(await getJson(`${GMAIL_BASE}/labels`, accessToken, signal), 'labels');
-  return str(
-    labels.find(label => str(label, 'name').toLowerCase() === KONTOR_LABEL),
-    'id',
+  const { labels = [] } = decode(
+    LabelsJson,
+    await getJson(`${GMAIL_BASE}/labels`, accessToken, signal),
   );
+  return labels.find(label => label.name.toLowerCase() === KONTOR_LABEL)?.id ?? '';
 };
 
 /**
@@ -106,20 +138,23 @@ export const listKontorThreads = async (
 ): Promise<ThreadSnapshot> => {
   const get = (path: string): Promise<unknown> =>
     getJson(`${GMAIL_BASE}/${path}`, accessToken, signal);
-  const historyId = str(await get('profile'), 'historyId');
+  const { historyId } = decode(ProfileJson, await get('profile'));
   const query = new URLSearchParams({ labelIds: labelId, maxResults: String(MAX_THREADS) });
-  const ids = list(await get(`threads?${query.toString()}`), 'threads').map(entry =>
-    str(entry, 'id'),
-  );
+  const { threads: listed = [] } = decode(ThreadListJson, await get(`threads?${query.toString()}`));
   // Shortcut: every snapshot reads up to 50 threads (about 2,000 of the 6,000 quota units a user
   // gets per minute); fetch only changed threads once labels change several times a minute.
   const summaries = await Promise.all(
-    ids.map(async id =>
-      parseThread(await get(`threads/${encodeURIComponent(id)}?${THREAD_QUERY}`)),
-    ),
+    listed.map(async ({ id }) => {
+      // None: the thread was deleted since it was listed (404).
+      const body = await get(`threads/${encodeURIComponent(id)}?${THREAD_QUERY}`);
+      if (body === undefined) {
+        return [];
+      }
+      return [summaryOf(decode(ThreadJson, body))];
+    }),
   );
   const threads = summaries
-    .filter(item => item !== undefined)
+    .flat()
     .toSorted((left, right) => right.lastMessageAt.localeCompare(left.lastMessageAt));
   return { historyId, threads };
 };
@@ -147,9 +182,6 @@ export const listHistoryChanges = async (
   if (body === undefined) {
     return { expired: true };
   }
-  return {
-    changed: list(body, 'history').length > 0,
-    expired: false,
-    historyId: str(body, 'historyId') || cursor.historyId,
-  };
+  const { history = [], historyId = cursor.historyId } = decode(HistoryJson, body);
+  return { changed: history.length > 0, expired: false, historyId };
 };

@@ -7,8 +7,9 @@ import { Button } from '@ui-sdk/angular/button';
 import { Field, FieldLabel } from '@ui-sdk/angular/field';
 import { Input } from '@ui-sdk/angular/input';
 
-import type { ClientInput, GmailState } from '../../../main/gmail/types.ts';
+import type { GmailState } from '../../../main/gmail/types.ts';
 import { errorText } from '../../../shared/error-text.ts';
+import type { ClientInput } from '../../../shared/oauth-client.ts';
 import { GMAIL } from './gmail.ts';
 
 const EMPTY_STATE: GmailState = {

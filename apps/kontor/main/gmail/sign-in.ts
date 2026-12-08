@@ -3,6 +3,9 @@
 // reach the page (docs/designs/mvp.md, refresh token holder). The browser opener comes from the
 // caller: the Electrobun SDK loads its native library on import, which tests do not have.
 
+import { Check } from 'typebox/value';
+
+import { ClientInputSchema } from '../../shared/oauth-client.ts';
 import { normalizeClient, parseClientJson } from './client-json.ts';
 import { consentUrl, exchangeCode, refreshAccessToken } from './google-oauth.ts';
 import { clearOAuthSecrets, readSecret, writeSecret } from './keychain.ts';
@@ -27,7 +30,11 @@ interface CachedToken {
 // The pending browser sign-in and the last access token, for this process only.
 const live: { cancel?: () => void; token?: CachedToken } = {};
 
+// The page's input crosses RPC unchecked: its type is only a promise.
 const parseInput = (input: ClientInput): OAuthClient => {
+  if (!Check(ClientInputSchema, input)) {
+    throw new Error('Expected OAuth client fields or a client JSON file');
+  }
   if ('json' in input) {
     return parseClientJson(input.json);
   }

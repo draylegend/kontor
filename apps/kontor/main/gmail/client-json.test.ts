@@ -24,7 +24,7 @@ test('rejects a Web application client, which Google redirects nowhere for a des
 test('rejects invalid JSON or missing credentials', () => {
   expect(() => parseClientJson('not-json')).toThrow('Invalid JSON');
   expect(() => parseClientJson(JSON.stringify({ installed: { client_id: 'id' } }))).toThrow(
-    'Client ID and client secret are required',
+    'Desktop app OAuth client JSON',
   );
   expect(() => normalizeClient({ id: '   ', secret: 'secret' })).toThrow(
     'Client ID and client secret are required',

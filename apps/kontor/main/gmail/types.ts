@@ -11,9 +11,17 @@ export interface GmailThreadSummary {
   readonly subject: string;
 }
 
+export interface GmailLabel {
+  readonly name: string;
+  // Gmail's own (Inbox, Sent, Trash...): shown, but not renamed or deleted.
+  readonly system: boolean;
+}
+
 export interface GmailState {
   readonly connected: boolean;
   readonly error: string;
-  readonly labelMissing: boolean;
+  // The label shown, and all labels that hold messages.
+  readonly label: string;
+  readonly labels: readonly GmailLabel[];
   readonly threads: readonly GmailThreadSummary[];
 }

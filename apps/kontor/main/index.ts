@@ -69,6 +69,7 @@ const rpc = BrowserView.defineRPC<WindowSchema>({
       cancelGmailConnect: () => {
         cancelGmailConnect();
       },
+      changeGmailLabel: action => sync.changeLabel(action),
       close: () => {
         window.close();
       },

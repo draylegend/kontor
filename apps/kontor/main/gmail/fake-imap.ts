@@ -1,5 +1,5 @@
-// A scripted Gmail IMAP server for tests, on plain TCP: a `Kontor` label with one message, and a
-// second one pushed while the client idles.
+// A scripted Gmail IMAP server for tests, on plain TCP: labels that CREATE adds to, the same
+// messages in each, and a second message pushed while the client idles.
 
 import type { Socket } from 'bun';
 
@@ -10,10 +10,9 @@ export interface FakeImap {
   readonly stop: () => void;
 }
 
-const LIST = [
-  String.raw`* LIST (\HasNoChildren) "/" "INBOX"`,
-  String.raw`* LIST (\HasNoChildren) "/" "Kontor"`,
-];
+const listLine = (name: string): string => String.raw`* LIST (\HasNoChildren) "/" "${name}"`;
+// The quoted name in `CREATE "Clients"`.
+const QUOTED = /"(?<name>[^"]*)"/u;
 
 const fetchLine = (index: number, thread: string, subject: string): string =>
   `* ${String(index)} FETCH (X-GM-THRID ${thread} INTERNALDATE "0${String(index)}-Dec-2026 10:00:00 +0000" ENVELOPE ("date" "${subject}" (("Ann" NIL "ann" "example.com")) NIL NIL NIL NIL NIL NIL NIL))`;
@@ -23,16 +22,35 @@ interface Idle {
   readonly tag: string;
 }
 
+// The mailbox behind the server: its messages and the untagged replies to each command.
+const mailbox = (): {
+  readonly messages: string[];
+  readonly replies: (command: string, line: string) => readonly string[];
+} => {
+  const messages = [fetchLine(1, '41', '=?UTF-8?B?SGVsbG8=?=')];
+  const labels = ['INBOX', 'Kontor'];
+  const replies = (command: string, line: string): readonly string[] => {
+    if (command === 'CREATE') {
+      labels.push(QUOTED.exec(line)?.groups?.['name'] ?? '');
+    }
+    const answers: Readonly<Record<string, readonly string[]>> = {
+      FETCH: messages,
+      LIST: labels.map(name => listLine(name)),
+      SELECT: [`* ${String(messages.length)} EXISTS`],
+    };
+    return answers[command] ?? [];
+  };
+  return { messages, replies };
+};
+
 /**
  * Starts the server on a free local port.
  * @returns Its port and controls.
  */
 export const fakeImap = (): FakeImap => {
-  const messages = [fetchLine(1, '41', '=?UTF-8?B?SGVsbG8=?=')];
+  const { messages, replies } = mailbox();
   const idle = Promise.withResolvers<Idle>();
   let idleTag = '';
-  const replies = (command: string): readonly string[] =>
-    ({ FETCH: messages, LIST, SELECT: [`* ${String(messages.length)} EXISTS`] })[command] ?? [];
   // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- Bun's socket and buffer types have no readonly form
   const answer = (socket: Readonly<Socket>, line: string): void => {
     const [tag = '', command = ''] = line.split(' ');
@@ -43,7 +61,7 @@ export const fakeImap = (): FakeImap => {
     } else if (tag === 'DONE') {
       socket.write(`${idleTag} OK IDLE terminated\r\n`);
     } else {
-      socket.write([...replies(command), `${tag} OK done`, ''].join('\r\n'));
+      socket.write([...replies(command, line), `${tag} OK done`, ''].join('\r\n'));
     }
   };
   const server = Bun.listen({

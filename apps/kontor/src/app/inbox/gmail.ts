@@ -6,6 +6,7 @@ import type { Signal } from '@angular/core';
 import { Check } from 'typebox/value';
 
 import type { GmailState, OAuthClient } from '../../../main/gmail/types.ts';
+import type { LabelAction } from '../../../shared/label-action.ts';
 import { OAuthClientSchema } from '../../../shared/oauth-client.ts';
 import { DESKTOP, MAIN_PROCESS, gmailPushedState } from '../main-process.ts';
 
@@ -15,13 +16,15 @@ const CHECK_MS = 30_000;
 const IDLE_STATE: GmailState = {
   connected: false,
   error: '',
-  labelMissing: false,
+  label: '',
+  labels: [],
   threads: [],
 };
 
 export interface Gmail {
   readonly available: boolean;
   readonly cancel: () => Promise<void>;
+  readonly changeLabel: (action: LabelAction) => Promise<GmailState>;
   readonly connect: (input: OAuthClient) => Promise<GmailState>;
   readonly disconnect: () => Promise<GmailState>;
   readonly liveState: Signal<GmailState | undefined>;
@@ -33,6 +36,9 @@ const electrobunGmail = (): Gmail => ({
   cancel: async () => {
     await MAIN_PROCESS?.request.cancelGmailConnect();
   },
+  changeLabel: async action =>
+    (await MAIN_PROCESS?.request.changeGmailLabel(action, { maxRequestTime: CHECK_MS })) ??
+    IDLE_STATE,
   connect: async input => {
     // The same schema the main process checks: a mistake shows at once, without a round trip.
     if (!Check(OAuthClientSchema, input)) {

@@ -1,6 +1,6 @@
 // The inbox: takes the user's own Google Cloud OAuth client (id and secret, copied by hand),
-// supports cancelling or disconnecting at any time, and displays threads labeled `Kontor` pushed
-// live from the main process.
+// supports cancelling or disconnecting at any time, and shows the threads of one Gmail label,
+// pushed live from the main process; labels are picked and edited next to them.
 
 import { Component, computed, inject, resource, signal } from '@angular/core';
 import { Button } from '@ui-sdk/angular/button';
@@ -11,18 +11,20 @@ import type { GmailState } from '../../../main/gmail/types.ts';
 import { errorText } from '../../../shared/error-text.ts';
 import type { OAuthClient } from '../../../shared/oauth-client.ts';
 import { GMAIL } from './gmail.ts';
+import { Labels } from './labels.ts';
 
 const EMPTY_STATE: GmailState = {
   connected: false,
   error: '',
-  labelMissing: false,
+  label: '',
+  labels: [],
   threads: [],
 };
 
 @Component({
   selector: 'main[feature=inbox]',
   host: { class: 'flex flex-col gap-4 overflow-y-auto p-6' },
-  imports: [Button, Field, FieldLabel, Input],
+  imports: [Button, Field, FieldLabel, Input, Labels],
   template: `
     <div class="flex items-center justify-between gap-4">
       <h1 class="text-xl font-semibold">Inbox</h1>
@@ -51,28 +53,31 @@ const EMPTY_STATE: GmailState = {
       @if (state().error !== '') {
         <p role="alert" class="text-destructive">Sync error: {{ state().error }}</p>
       }
-      @if (state().labelMissing) {
-        <p class="max-w-md">
-          Create a label named <strong>Kontor</strong> in Gmail and apply it to client threads; they
-          will appear here automatically.
-        </p>
-      } @else if (state().threads.length === 0) {
-        <p>No Gmail threads with the label <strong>Kontor</strong> yet.</p>
-      } @else {
-        <ul class="flex flex-col divide-y divide-border rounded-md border border-border">
-          @for (thread of state().threads; track thread.id) {
-            <li class="flex flex-col gap-1 p-3">
-              <div class="flex items-baseline justify-between gap-4">
-                <span class="font-medium">{{ thread.subject }}</span>
-                <span class="text-xs opacity-70">{{ thread.messageCount }}</span>
-              </div>
-              @if (thread.sender !== '') {
-                <span class="text-sm opacity-80">{{ thread.sender }}</span>
-              }
-            </li>
-          }
-        </ul>
+      @if (error() !== '') {
+        <p role="alert" class="text-destructive">{{ error() }}</p>
       }
+      <div class="flex flex-wrap items-start gap-6">
+        <k-labels />
+        @if (state().threads.length === 0) {
+          <p>No threads in {{ state().label }}.</p>
+        } @else {
+          <ul
+            class="flex min-w-80 flex-1 flex-col divide-y divide-border rounded-md border border-border"
+          >
+            @for (thread of state().threads; track thread.id) {
+              <li class="flex flex-col gap-1 p-3">
+                <div class="flex items-baseline justify-between gap-4">
+                  <span class="font-medium">{{ thread.subject }}</span>
+                  <span class="text-xs opacity-70">{{ thread.messageCount }}</span>
+                </div>
+                @if (thread.sender !== '') {
+                  <span class="text-sm opacity-80">{{ thread.sender }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
     } @else {
       @if (initial.error(); as failure) {
         <div role="alert" class="flex flex-col gap-2 rounded-md border border-border p-3">

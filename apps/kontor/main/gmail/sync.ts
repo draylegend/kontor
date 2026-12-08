@@ -1,11 +1,18 @@
-// Live Gmail sync in the main process over IMAP IDLE: Gmail pushes every change of the `Kontor`
-// label on an open connection, and the threads reload at once. No polling and no Cloud Pub/Sub
-// (that needs a billing account and IAM setup in the user's project).
+// Live Gmail sync in the main process over IMAP IDLE: Gmail pushes every change of the shown label
+// on an open connection, and its threads reload at once. No polling and no Cloud Pub/Sub (that
+// needs a billing account and IAM setup in the user's project). IMAP tells nothing when a label is
+// created, renamed or deleted in Gmail, so the label list is read again on every wake-up: a change
+// in the mailbox, a change from the page, a renewed IDLE.
+
+import { Check } from 'typebox/value';
 
 import { errorText } from '../../shared/error-text.ts';
+import { LabelActionSchema } from '../../shared/label-action.ts';
+import type { LabelAction } from '../../shared/label-action.ts';
 import type { Imap, ImapServer } from '../mail/imap.ts';
 import { gmailAddress } from './gmail-api.ts';
-import { GMAIL_IMAP, listThreads, openGmail, selectKontor } from './mailbox.ts';
+import { LabelQueue } from './label-queue.ts';
+import { GMAIL_IMAP, listLabels, listThreads, openGmail, selectLabel } from './mailbox.ts';
 import { getGmailSession } from './sign-in.ts';
 import type { GmailState } from './types.ts';
 
@@ -13,28 +20,27 @@ export type { GmailState } from './types.ts';
 
 // IDLE is renewed well before servers drop it (RFC 2177: after 30 minutes at the earliest).
 const IDLE_MS = 540_000;
-// Gmail sends nothing when a label is created, so a missing `Kontor` label is checked again.
-const LABEL_RETRY_MS = 10_000;
+// Shown until the user picks another label, and when the shown one is deleted.
+const DEFAULT_LABEL = 'INBOX';
 const ERROR_RETRY_MS = 5000;
 
 export interface SyncOptions {
   readonly errorRetryMs?: number;
   readonly idleMs?: number;
-  readonly labelRetryMs?: number;
   readonly server?: ImapServer;
 }
 
 const DEFAULTS: Required<SyncOptions> = {
   errorRetryMs: ERROR_RETRY_MS,
   idleMs: IDLE_MS,
-  labelRetryMs: LABEL_RETRY_MS,
   server: GMAIL_IMAP,
 };
 
 export const DISCONNECTED_STATE: GmailState = {
   connected: false,
   error: '',
-  labelMissing: false,
+  label: '',
+  labels: [],
   threads: [],
 };
 
@@ -60,10 +66,14 @@ export class GmailSync {
   #current: GmailState = DISCONNECTED_STATE;
   // True after a connection delivered threads: when it drops, the next one starts at once.
   #healthy = false;
+  #label = DEFAULT_LABEL;
+  readonly #queue = new LabelQueue();
   readonly #onState: (state: GmailState) => void;
   readonly #options: Required<SyncOptions>;
   // Start is shared: the window's first state request and the launch call run it once.
   #starting: Promise<GmailState> | undefined;
+  // Ends the current IDLE early, so a change from the page runs at once.
+  #wake: AbortController | undefined;
 
   /**
    * @param onState - Receives every state update so the window updates in real time.
@@ -85,8 +95,27 @@ export class GmailSync {
     return this.#starting;
   }
 
+  /**
+   * Shows, creates, renames or deletes a label in Gmail.
+   * @param action - The change.
+   * @returns The state after it.
+   */
+  changeLabel(action: LabelAction): Promise<GmailState> {
+    // The page's input crosses RPC unchecked: its type is only a promise.
+    if (!Check(LabelActionSchema, action)) {
+      return Promise.reject(new Error('Label names must not be empty'));
+    }
+    if (!this.#current.connected) {
+      return Promise.reject(new Error('Gmail is not connected'));
+    }
+    const done = this.#queue.add(action);
+    this.#wake?.abort();
+    return done;
+  }
+
   /** Stops syncing and closes the connection. */
   stop(): void {
+    this.#queue.rejectAll(new Error('Gmail sync stopped'));
     this.#controller?.abort();
     this.#controller = undefined;
     this.#starting = undefined;
@@ -167,20 +196,16 @@ export class GmailSync {
   }
 
   async #round(imap: Readonly<Imap>, signal: Readonly<AbortSignal>, ready: Ready): Promise<void> {
-    const count = await selectKontor(imap);
-    if (count === undefined) {
-      this.#publish({ ...DISCONNECTED_STATE, connected: true, labelMissing: true });
-      ready(this.#current);
-      await sleep(this.#options.labelRetryMs, signal);
-      return;
-    }
-    this.#publish({
-      ...DISCONNECTED_STATE,
-      connected: true,
-      threads: await listThreads(imap, count),
-    });
+    const next = await this.#queue.apply(imap, this.#label);
+    const labels = await listLabels(imap);
+    // Falls back when the label is gone, deleted here or in Gmail.
+    this.#label = labels.find(label => label.name === next)?.name ?? DEFAULT_LABEL;
+    const threads = await listThreads(imap, await selectLabel(imap, this.#label));
+    this.#publish({ connected: true, error: '', label: this.#label, labels, threads });
     this.#healthy = true;
     ready(this.#current);
-    await imap.idle(this.#options.idleMs, signal);
+    this.#queue.settle(this.#current);
+    this.#wake = new AbortController();
+    await imap.idle(this.#options.idleMs, AbortSignal.any([signal, this.#wake.signal]));
   }
 }

@@ -71,3 +71,19 @@ test('loads the Kontor threads, then reloads at once when the server pushes a ch
   sync.stop();
   imap.stop();
 });
+
+test('creates a label in Gmail and shows it', async () => {
+  mockStore({ client_id: 'id', client_secret: 'secret', refresh_token: 'refresh' });
+  stubGoogle();
+  const imap = fakeImap();
+  const { sync } = syncWithPush(imap.port);
+  const first = await sync.start();
+  expect(first.label).toBe('INBOX');
+  const after = await sync.changeLabel({ kind: 'create', name: 'Clients' });
+  expect([after.label, after.labels.map(label => label.name)]).toEqual([
+    'Clients',
+    ['INBOX', 'Kontor', 'Clients'],
+  ]);
+  sync.stop();
+  imap.stop();
+});

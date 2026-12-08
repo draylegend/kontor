@@ -81,7 +81,6 @@ Nits:
 **Non-Goals (MVP)**
 
 - Holvi connector, Gmail push, Cloudflare Workers. Gmail itself (threads labeled `Kontor`) is MVP core (see Owner decisions).
-- Email outside the `Kontor` label.
 - OS-native notifications (click handling is macOS-only in Electrobun).
 - Paying other freelancers from Kontor (payment initiation): only recording such payments.
 - A tax rule engine; stored tax totals (derived from payments instead).
@@ -114,7 +113,7 @@ The reviewers split: design and inventive favor A (mobile web on Cloudflare make
 
 **Owner decisions (2026-12-07)**
 
-- The main goal is tracking email threads with potential clients and recruiters: Gmail threads with the label `Kontor`. Other email (view, process, delete) comes later. This moves Gmail from a post-MVP stage into the MVP core.
+- The main goal is tracking email threads with potential clients and recruiters: Gmail threads with the label `Kontor`. Other email (view, process, delete) comes later. This moves Gmail from a post-MVP stage into the MVP core. Changed (owner, 2026-12-08): labels are picked and edited in the app (create, rename and delete reach Gmail, Gmail's changes reach the app), and the threads of the picked label are shown, not only `Kontor`.
 - SurrealDB is the main database; Sp00ky syncs it (`@spooky-sync/client-angular`, https://github.com/mono424/sp00ky). Sp00ky is local-first: the page keeps data in IndexedDB, works offline and syncs with a server SurrealDB through its SSP sidecar (Docker). This answers "where the data lives": a server SurrealDB plus a local copy in each client. Risks: its README says "not production-ready. APIs may change without notice"; version 1.0.0-beta.14 (`bun info`); it needs hosted SurrealDB and SSP.
 - Production OAuth from the start, no test tokens. For one Google account the "Personal" user type fits: no verification, no 7-day token expiry; it is set once at creation and only its creator can authorize it (https://support.google.com/cloud/answer/15549945, https://support.google.com/cloud/answer/13464323). `https://mail.google.com/` (full mail access, needed for IMAP) is a restricted scope (https://developers.google.com/workspace/gmail/api/auth/scopes); no scope limits access to one label, so the app can read all mail and filters by label itself. Serving other users later needs a new External project with verification and an annual security assessment.
 - First everything runs locally (SurrealDB and the Sp00ky server parts on the dev machine) to see how it works; where the server runs later is decided after that.

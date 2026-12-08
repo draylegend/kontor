@@ -4,12 +4,15 @@
 
 import type { RPCSchema } from 'electrobun/rpc';
 
+import type { LabelAction } from '../shared/label-action.ts';
 import type { GmailState, OAuthClient } from './gmail/types.ts';
 
 export interface WindowSchema {
   readonly bun: RPCSchema<{
     requests: {
       cancelGmailConnect: { params: undefined; response: undefined };
+      // Shows, creates, renames or deletes a Gmail label; answers with the state after it.
+      changeGmailLabel: { params: LabelAction; response: GmailState };
       close: { params: undefined; response: undefined };
       // Credentials go in, live state comes back: secrets and tokens stay in the main process.
       connectGmail: { params: OAuthClient; response: GmailState };

@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { expect, test } from 'vitest';
 
 import type { GmailState, OAuthClient } from '../../../main/gmail/types.ts';
+import type { LabelAction } from '../../../shared/label-action.ts';
 import { GMAIL } from './gmail.ts';
 import type { Gmail } from './gmail.ts';
 import { Inbox } from './inbox.ts';
@@ -10,14 +11,19 @@ import { Inbox } from './inbox.ts';
 const DISCONNECTED: GmailState = {
   connected: false,
   error: '',
-  labelMissing: false,
+  label: '',
+  labels: [],
   threads: [],
 };
 
 const CONNECTED: GmailState = {
   connected: true,
   error: '',
-  labelMissing: false,
+  label: 'INBOX',
+  labels: [
+    { name: 'INBOX', system: true },
+    { name: 'Clients', system: false },
+  ],
   threads: [
     {
       id: 't1',
@@ -30,6 +36,7 @@ const CONNECTED: GmailState = {
 };
 
 interface Rendered {
+  readonly actions: readonly LabelAction[];
   readonly cancelled: () => number;
   readonly clients: readonly OAuthClient[];
   readonly push: (next: GmailState) => void;
@@ -39,11 +46,13 @@ interface Rendered {
 
 // A stand-in for the main process: answers with `initial` (or fails with it) first, records calls, pushes live
 // updates; with `hang`, sign-in waits until it is cancelled.
+// oxlint-disable-next-line max-lines-per-function -- one stand-in per Gmail method
 const fakeGmail = (
   initial: GmailState | Readonly<Error>,
   available: boolean,
   hang: boolean,
 ): Gmail & Omit<Rendered, 'root' | 'settle'> => {
+  const actions: LabelAction[] = [];
   const clients: OAuthClient[] = [];
   const calls = { cancel: 0 };
   // oxlint-disable-next-line unicorn/no-useless-undefined -- signal() needs an initial value
@@ -54,6 +63,7 @@ const fakeGmail = (
     signedIn = pending.promise;
   }
   return {
+    actions,
     available,
     cancel: () => {
       calls.cancel += 1;
@@ -63,6 +73,10 @@ const fakeGmail = (
       return Promise.resolve();
     },
     cancelled: () => calls.cancel,
+    changeLabel: action => {
+      actions.push(action);
+      return Promise.resolve(CONNECTED);
+    },
     clients,
     connect: client => {
       clients.push(client);
@@ -123,10 +137,10 @@ test('says Gmail needs the desktop app in the web version', async () => {
 test('shows live threads and lets the user disconnect once Gmail is connected', async () => {
   const { root, settle } = await render(CONNECTED);
   expect(root.textContent).toContain('Project kickoff');
-  expect(root.querySelector('form')).toBeNull();
+  expect(root.querySelector('input[type="password"]')).toBeNull();
   root.querySelector<HTMLButtonElement>('[data-action="disconnect"]')?.click();
   await settle();
-  expect(root.querySelector('form')).not.toBeNull();
+  expect(root.querySelector('input[type="password"]')).not.toBeNull();
 });
 
 test('trims manual inputs, sends them to the main process, then renders the threads', async () => {
@@ -159,4 +173,37 @@ test('lets the user cancel an in-flight browser sign-in instead of locking for 1
   cancelButton?.click();
   await settle();
   expect(cancelled()).toBe(1);
+});
+
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a DOM element
+const clickLabelButton = (root: HTMLElement, text: string): void => {
+  const buttons = [...root.querySelectorAll<HTMLButtonElement>('k-labels button')];
+  // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a DOM element
+  buttons.find(({ textContent }) => textContent.trim() === text)?.click();
+};
+
+// Types a new name into the open rename form and submits it.
+// oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a DOM element
+const submitRename = (root: HTMLElement, name: string): void => {
+  const field = root.querySelector<HTMLInputElement>('k-labels form input');
+  if (field === null) {
+    throw new TypeError('no rename field');
+  }
+  field.value = name;
+  root.querySelector('k-labels form')?.dispatchEvent(new Event('submit'));
+};
+
+test('shows a label on click and renames it in Gmail', async () => {
+  const { actions, push, root, settle } = await render(CONNECTED);
+  push(CONNECTED);
+  await settle();
+  clickLabelButton(root, 'Clients');
+  clickLabelButton(root, 'Rename');
+  await settle();
+  submitRename(root, ' Customers ');
+  await settle();
+  expect(actions).toStrictEqual([
+    { kind: 'select', name: 'Clients' },
+    { kind: 'rename', name: 'Clients', to: 'Customers' },
+  ]);
 });

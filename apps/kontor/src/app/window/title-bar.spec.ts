@@ -39,9 +39,10 @@ test('moves the window by the bar, not by its buttons', async () => {
   expect(root.querySelector('div')?.classList).toContain('electrobun-webkit-app-region-no-drag');
 });
 
-test('marks the platform, which places the buttons', async () => {
+test('leaves window buttons to the native inset traffic lights on macOS', async () => {
   const { root } = await render('darwin');
   expect(root.dataset['platform']).toBe('darwin');
+  expect(root.querySelectorAll('button')).toHaveLength(0);
 });
 
 test('shows no window buttons in the web version', async () => {

@@ -28,8 +28,8 @@ All in `package.json` (`scripts`); `bun run` lists them. `db` starts the local d
 Once, by hand, in the Google Cloud console (your own project: the app ships no OAuth client):
 
 1. A Google Cloud project with the Gmail API on.
-2. Google Auth Platform: user type Personal; an OAuth client of type Desktop app, downloaded as JSON.
-3. `bun run desktop`, Inbox: click **Import OAuth JSON & Sign in** and pick that JSON file; Google's sign-in opens in the browser. Client and tokens stay in the OS credential store.
+2. Google Auth Platform: user type Personal; an OAuth client of type Desktop app. Keep its client secret: Google shows it only once, at creation.
+3. `bun run desktop`, Inbox: paste the client ID and secret, **Sign in with Google**; Google's sign-in opens in the browser. Client and tokens stay in the OS credential store.
 
 ### Rules, structure and decisions
 

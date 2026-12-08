@@ -112,7 +112,7 @@ const render = async (
 // Types an OAuth client into the manual fields and submits the form.
 // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- a DOM element
 const submitClient = (root: HTMLElement, id: string, secret: string): void => {
-  const [, idInput, secretInput] = root.querySelectorAll('input');
+  const [idInput, secretInput] = root.querySelectorAll('input');
   if (idInput === undefined || secretInput === undefined) {
     throw new TypeError('no client inputs');
   }
@@ -138,7 +138,7 @@ test('shows live threads and lets the user disconnect once Gmail is connected', 
 
 test('trims manual inputs, sends them to the main process, then renders the threads', async () => {
   const { clients, root, settle } = await render(DISCONNECTED);
-  const [, id, secret] = root.querySelectorAll('input');
+  const [id, secret] = root.querySelectorAll('input');
   if (id === undefined || secret === undefined) {
     throw new TypeError('no client inputs');
   }

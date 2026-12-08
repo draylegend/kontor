@@ -1,4 +1,4 @@
-// Connects the user's Google account: the OAuth client JSON or fields the user entered in the app,
+// Connects the user's Google account: the OAuth client id and secret the user entered in the app,
 // then Google's sign-in in the browser. Runs in the main process: the client secret and tokens never
 // reach the page (docs/designs/mvp.md, refresh token holder). The browser opener comes from the
 // caller: the Electrobun SDK loads its native library on import, which tests do not have.
@@ -135,7 +135,7 @@ export const isGmailConnected = async (): Promise<boolean> =>
 
 /**
  * Signs in through the browser with the client the user entered, then stores client and token.
- * @param input - Google Cloud OAuth client JSON or manual fields.
+ * @param input - The OAuth client id and secret from Google Cloud.
  * @param openBrowser - Opens Google's sign-in page.
  */
 export const connectGmail = async (input: OAuthClient, openBrowser: OpenBrowser): Promise<void> => {

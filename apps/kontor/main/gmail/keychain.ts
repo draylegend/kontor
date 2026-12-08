@@ -1,6 +1,6 @@
 // Gmail's secrets in the system's credential store (Bun.secrets: Windows Credential Manager, macOS
 // Keychain, Linux libsecret): every user has one, no other app to install or account to share. The
-// OAuth client is the one the user imported in the app; the refresh token is written on sign-in.
+// OAuth client is the one the user entered in the app; the refresh token is written on sign-in.
 
 import { Type } from 'typebox';
 import { Check } from 'typebox/value';

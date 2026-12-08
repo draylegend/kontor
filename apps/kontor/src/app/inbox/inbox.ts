@@ -1,4 +1,4 @@
-// The inbox: imports the user's Google Cloud OAuth client JSON in one step (or manual fields),
+// The inbox: takes the user's own Google Cloud OAuth client (id and secret, copied by hand),
 // supports cancelling or disconnecting at any time, and displays threads labeled `Kontor` pushed
 // live from the main process.
 
@@ -9,7 +9,6 @@ import { Input } from '@ui-sdk/angular/input';
 
 import type { GmailState } from '../../../main/gmail/types.ts';
 import { errorText } from '../../../shared/error-text.ts';
-import { clientFromJson } from '../../../shared/oauth-client.ts';
 import type { OAuthClient } from '../../../shared/oauth-client.ts';
 import { GMAIL } from './gmail.ts';
 
@@ -122,39 +121,8 @@ const EMPTY_STATE: GmailState = {
           stay only in this computer's credential store.
         </p>
 
-        <div class="flex items-center gap-2">
-          <input
-            #jsonFile
-            type="file"
-            accept=".json,application/json"
-            class="hidden"
-            (change)="importFile(jsonFile)"
-          />
-          <button
-            uiButton
-            type="button"
-            data-action="import-json"
-            class="rounded-md bg-accent px-3 py-1.5 font-medium text-primary-foreground disabled:opacity-50"
-            [disabled]="busy()"
-            (click)="jsonFile.click()"
-          >
-            Import OAuth JSON &amp; Sign in
-          </button>
-          @if (busy()) {
-            <button
-              uiButton
-              type="button"
-              data-action="cancel"
-              class="rounded-md border border-border px-3 py-1.5 font-medium hover:bg-muted"
-              (click)="cancel()"
-            >
-              Cancel
-            </button>
-          }
-        </div>
-
         <form
-          class="flex flex-col gap-3 border-t border-border pt-3"
+          class="flex flex-col gap-3"
           (submit)="
             $event.preventDefault(); connect({ id: id.value.trim(), secret: secret.value.trim() })
           "
@@ -176,6 +144,17 @@ const EMPTY_STATE: GmailState = {
             >
               Sign in with Google
             </button>
+            @if (busy()) {
+              <button
+                uiButton
+                type="button"
+                data-action="cancel"
+                class="rounded-md border border-border px-3 py-1.5 font-medium hover:bg-muted"
+                (click)="cancel()"
+              >
+                Cancel
+              </button>
+            }
           </div>
         </form>
 
@@ -208,21 +187,6 @@ export class Inbox {
   protected readonly error = signal('');
   protected readonly input = 'rounded-md border border-border bg-background px-2 py-1.5';
   protected readonly text = errorText;
-
-  // oxlint-disable-next-line typescript/prefer-readonly-parameter-types -- resets the file picker
-  protected async importFile(fileInput: HTMLInputElement): Promise<void> {
-    const file = fileInput.files?.[0];
-    // Reset value so picking the same file again after fixing it still fires `change`.
-    fileInput.value = '';
-    if (file === undefined) {
-      return;
-    }
-    try {
-      await this.connect(clientFromJson(await file.text()));
-    } catch (error) {
-      this.error.set(errorText(error));
-    }
-  }
 
   protected async connect(client: OAuthClient): Promise<void> {
     this.busy.set(true);

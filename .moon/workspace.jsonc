@@ -7,7 +7,11 @@
   // moon walks input globs (`**/*`) on disk, past `.gitignore` (moon 2.6.6, checked by its trace),
   // so these `.gitignore` folders are repeated here: a running app holds Hutch lock files
   // (`.hutch/locks`), which fails hashing (os error 33); Claude Code session worktrees are full
-  // checkouts, with paths past the Windows limit.
-  "hasher": { "ignorePatterns": [".hutch/**", ".claude/worktrees/**"] },
+  // checkouts, with paths past the Windows limit; `dist/` (a build) and `.moon/cache` (moon's own
+  // temp files) change while tasks run in parallel, so files vanish while they are hashed (moon
+  // warns), and no task reads them.
+  "hasher": {
+    "ignorePatterns": [".hutch/**", ".claude/worktrees/**", "dist/**", ".moon/cache/**"],
+  },
   "vcs": { "defaultBranch": "dev", "provider": "github" },
 }

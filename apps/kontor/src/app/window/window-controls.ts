@@ -9,7 +9,7 @@ import type { WindowSchema } from '../../../main/window-schema.ts';
 
 type Request = keyof WindowSchema['bun']['requests'];
 
-interface WindowControls {
+export interface WindowControls {
   readonly close: () => Promise<unknown>;
   // In the Electrobun window, whose preload sets its globals before the page runs.
   readonly desktop: boolean;
@@ -55,8 +55,6 @@ const electrobunControls = (): WindowControls => {
   };
 };
 
-const WINDOW_CONTROLS = new InjectionToken<WindowControls>('WINDOW_CONTROLS', {
+export const WINDOW_CONTROLS = new InjectionToken<WindowControls>('WINDOW_CONTROLS', {
   factory: electrobunControls,
 });
-
-export { WINDOW_CONTROLS, type WindowControls };

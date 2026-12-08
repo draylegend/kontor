@@ -17,7 +17,7 @@ const ROOT = join(import.meta.dir, '..', '..');
 // Decimal: oxfmt lowercases hex digits, oxlint (number-literal-case) wants them uppercase.
 const E_ACUTE = 233;
 // A non-ASCII character built at runtime: oxfmt turns a unicode escape into the character itself.
-const NON_ASCII_CHAR = String.fromCodePoint(E_ACUTE);
+export const NON_ASCII_CHAR = String.fromCodePoint(E_ACUTE);
 
 type Files = Readonly<Record<string, string>>;
 
@@ -40,7 +40,7 @@ interface Repo extends AsyncDisposable {
  * Creates an empty git repo in the temp folder; `await using` deletes it at the end of the scope.
  * @returns The repo and helpers bound to it.
  */
-const createRepo = async (): Promise<Repo> => {
+export const createRepo = async (): Promise<Repo> => {
   const temp = await mkdtemp(join(tmpdir(), 'rules-'));
   const dir = join(temp, 'repo');
   // Isolated from the developer's git config (AGENTS.md: never require or change it) by an empty
@@ -81,5 +81,3 @@ const createRepo = async (): Promise<Repo> => {
     },
   };
 };
-
-export { NON_ASCII_CHAR, createRepo };

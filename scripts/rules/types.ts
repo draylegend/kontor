@@ -1,6 +1,6 @@
 type Names = Readonly<Record<string, string>>;
 
-interface Package {
+export interface Package {
   readonly bin?: Names | string;
   readonly dependencies?: Names;
   readonly devDependencies?: Names;
@@ -9,14 +9,12 @@ interface Package {
 }
 
 // A package.json and its folder (with a trailing slash, empty at the root).
-interface Located {
+export interface Located {
   readonly dir: string;
   readonly pkg: Package;
 }
 
-interface Packages {
+export interface Packages {
   readonly bins: ReadonlySet<string>;
   readonly packages: readonly Package[];
 }
-
-export type { Located, Package, Packages };

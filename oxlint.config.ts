@@ -40,6 +40,10 @@ export default {
     // Replaced by local/sort-keys: the built-in allows only one order, but decorator metadata names
     // its `selector` first (reason: scripts/lint/sort-keys.ts).
     'eslint/sort-keys': 'off',
+    // `export` at each declaration: a group repeats every name and hides at the declaration whether
+    // it is exported; a file's exports stay one `grep '^export'` away.
+    'import/exports-last': 'off',
+    'import/group-exports': 'off',
     // No-named-export and prefer-default-export contradict each other; named exports keep imports consistent.
     'import/no-named-export': 'off',
     // Bun implements Node built-ins natively; browser code cannot import them anyway (an app's tsconfig has no Node types).

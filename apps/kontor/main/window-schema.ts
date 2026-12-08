@@ -4,7 +4,7 @@
 
 import type { RPCSchema } from 'electrobun/rpc';
 
-interface WindowSchema {
+export interface WindowSchema {
   readonly bun: RPCSchema<{
     requests: {
       close: { params: undefined; response: undefined };
@@ -19,5 +19,3 @@ interface WindowSchema {
     messages: { maximized: boolean };
   }>;
 }
-
-export type { WindowSchema };

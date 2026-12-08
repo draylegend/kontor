@@ -1,31 +1,18 @@
 // Parses the OAuth client JSON downloaded from Google Cloud (`{ "installed": { ... } }`), so the
-// user picks or pastes one file instead of copying fields by hand; also trims manual credentials.
+// user picks one file instead of copying fields by hand.
 
 import { Type } from 'typebox';
 import { Check } from 'typebox/value';
 
-import { OAuthClientSchema } from '../../shared/oauth-client.ts';
+import { Credential } from '../../shared/oauth-client.ts';
 import type { OAuthClient } from '../../shared/oauth-client.ts';
 
 const DesktopClientJson = Type.Object({
-  installed: Type.Object({ client_id: Type.String(), client_secret: Type.String() }),
+  installed: Type.Object({ client_id: Credential, client_secret: Credential }),
 });
 // A Web application client fails later with redirect_uri_mismatch: only Desktop app clients
 // (`installed`) accept the loopback redirect.
 const WebClientJson = Type.Object({ web: Type.Object({}) });
-
-/**
- * Trims and validates OAuth client fields.
- * @param client - Client fields as entered.
- * @returns Trimmed client credentials.
- */
-export const normalizeClient = (client: OAuthClient): OAuthClient => {
-  const trimmed = { id: client.id.trim(), secret: client.secret.trim() };
-  if (!Check(OAuthClientSchema, trimmed)) {
-    throw new Error('Client ID and client secret are required, without spaces');
-  }
-  return trimmed;
-};
 
 const parseJson = (jsonText: string): unknown => {
   try {
@@ -48,8 +35,5 @@ export const parseClientJson = (jsonText: string): OAuthClient => {
   if (!Check(DesktopClientJson, parsed)) {
     throw new Error('Expected the Desktop app OAuth client JSON from Google Cloud');
   }
-  return normalizeClient({
-    id: parsed.installed.client_id,
-    secret: parsed.installed.client_secret,
-  });
+  return { id: parsed.installed.client_id, secret: parsed.installed.client_secret };
 };

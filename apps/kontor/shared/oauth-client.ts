@@ -5,8 +5,8 @@
 import { Type } from 'typebox';
 import type { Static } from 'typebox';
 
-// Trimmed and not empty: Google's ids and secrets have no spaces.
-const Credential = Type.Readonly(Type.String({ pattern: /^\S+$/u.source }));
+// Not empty, no spaces: Google's ids and secrets have none (the form trims what the user typed).
+export const Credential = Type.Readonly(Type.String({ pattern: /^\S+$/u.source }));
 
 export const OAuthClientSchema = Type.Object({ id: Credential, secret: Credential });
 export type OAuthClient = Static<typeof OAuthClientSchema>;

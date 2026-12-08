@@ -6,7 +6,7 @@
 import { Check } from 'typebox/value';
 
 import { ClientInputSchema } from '../../shared/oauth-client.ts';
-import { normalizeClient, parseClientJson } from './client-json.ts';
+import { parseClientJson } from './client-json.ts';
 import { consentUrl, exchangeCode, refreshAccessToken } from './google-oauth.ts';
 import { clearOAuthSecrets, readSecret, writeSecret } from './keychain.ts';
 import { listenForCode } from './loopback.ts';
@@ -38,7 +38,7 @@ const parseInput = (input: ClientInput): OAuthClient => {
   if ('json' in input) {
     return parseClientJson(input.json);
   }
-  return normalizeClient(input);
+  return input;
 };
 
 const readStoredClient = async (): Promise<OAuthClient | undefined> => {

@@ -1,13 +1,13 @@
 import { expect, test } from 'bun:test';
 
-import { normalizeClient, parseClientJson } from './client-json.ts';
+import { parseClientJson } from './client-json.ts';
 
-test('extracts the trimmed client_id and client_secret from a Desktop app OAuth JSON', () => {
+test('extracts client_id and client_secret from a Desktop app OAuth JSON', () => {
   const json = JSON.stringify({
     installed: {
-      client_id: '  123-abc.apps.googleusercontent.com ',
-      client_secret: ' GOCSPX-secret\n',
-      project_id: ' kontor-personal ',
+      client_id: '123-abc.apps.googleusercontent.com',
+      client_secret: 'GOCSPX-secret',
+      project_id: 'kontor-personal',
     },
   });
   expect(parseClientJson(json)).toEqual({
@@ -21,12 +21,10 @@ test('rejects a Web application client, which Google redirects nowhere for a des
   expect(() => parseClientJson(json)).toThrow('Desktop app');
 });
 
-test('rejects invalid JSON or missing credentials', () => {
+test('rejects invalid JSON, missing or padded credentials', () => {
   expect(() => parseClientJson('not-json')).toThrow('Invalid JSON');
-  expect(() => parseClientJson(JSON.stringify({ installed: { client_id: 'id' } }))).toThrow(
-    'Desktop app OAuth client JSON',
-  );
-  expect(() => normalizeClient({ id: '   ', secret: 'secret' })).toThrow(
-    'Client ID and client secret are required',
-  );
+  const missing = { installed: { client_id: 'id' } };
+  expect(() => parseClientJson(JSON.stringify(missing))).toThrow('Desktop app OAuth client JSON');
+  const padded = { installed: { client_id: ' id ', client_secret: 'secret' } };
+  expect(() => parseClientJson(JSON.stringify(padded))).toThrow('Desktop app OAuth client JSON');
 });

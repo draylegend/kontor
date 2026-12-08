@@ -5,8 +5,9 @@ import type { WindowSchema } from './window-schema.ts';
 
 const WIDTH = 1200;
 const HEIGHT = 800;
-// Vite starts next to the app (moon task kontor:desktop) and may not answer yet: retry for 5 s.
-const TRIES = 20;
+// Vite starts next to the app (moon task kontor:desktop) and may not answer yet: retry for 30 s,
+// since a cold start took ~9 s on Windows (`VITE ready in 8928 ms`) and 5 s loaded the old build.
+const TRIES = 120;
 const RETRY_MS = 250;
 // `views://` serves the files copied by electrobun.config.ts.
 const BUILT_URL = 'views://mainview/index.html';

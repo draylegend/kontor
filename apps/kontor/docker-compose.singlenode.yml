@@ -4,8 +4,8 @@
 # project folder, which a WSL2 Docker on drive C: does not let non-root containers chmod
 # (SurrealDB fails "WAL error ... Operation not permitted"); named volumes avoid that.
 # Settings mirror the CLI's own `docker run` for singlenode; latest releases.
-# Ports on 127.0.0.1 only, unlike the CLI: SurrealDB runs as root/root with --allow-all and the SSP
-# and dashboard allow anonymous access, so nothing may be reachable from the network.
+# Ports on 127.0.0.1 only, unlike the CLI: SurrealDB runs as root/root with --allow-all and the
+# dashboard allows anonymous access, so nothing may be reachable from the network.
 
 name: sp00ky-dev
 
@@ -24,7 +24,8 @@ services:
   ssp:
     image: mono424/spooky-ssp:1.0.0-beta.14
     depends_on: [surrealdb]
-    ports: ['127.0.0.1:8667:8667']
+    # No host port: SurrealDB calls it inside Docker (http://ssp:8667); only app backends and
+    # buckets reach it from the host, and there are none (sp00ky.yml).
     environment:
       RUST_LOG: info
       SPKY_DB_URL: http://surrealdb:8000

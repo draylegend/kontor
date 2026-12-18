@@ -29,6 +29,4 @@ What is trusted, what is not, and where data may go.
 
 ## Milestones
 
-| Milestone | Result                             |
-| --------- | ---------------------------------- |
-| M0        | Minimal base: configs, hooks, docs |
+[GitHub link](https://github.com/draylegend/kontor/milestones).

@@ -4,6 +4,9 @@ node_modules
 # build outputs
 build
 dist
+# Electrobun devkit and build temp, fetched by `bun run dev`
+.hutch
+.cottontail-tmp
 out
 
 # logs and env

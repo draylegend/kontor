@@ -1,0 +1,22 @@
+// Declarations for the Electrobun SDK, emitted by scripts/electrobun-types.ts. Electrobun 2 ships it
+// as .ts sources in .hutch/devkit, which fail the strict typecheck; as .d.ts they are skipped.
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM"],
+    "module": "Preserve",
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "types": ["bun"],
+    "skipLibCheck": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": ".hutch/devkit/api",
+    "outDir": "types/electrobun"
+  },
+  "files": [
+    ".hutch/devkit/api/config/ElectrobunConfig.ts",
+    ".hutch/devkit/api/sdks/main/entries/browser-window.ts",
+    ".hutch/devkit/api/sdks/main/entries/updater.ts"
+  ]
+}

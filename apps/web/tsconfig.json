@@ -1,0 +1,6 @@
+// The Angular app, compiled by vite-plugin-ngp with TypeScript 6.
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "lib": ["ESNext", "DOM"], "types": [] },
+  "files": ["src/main.ts"]
+}

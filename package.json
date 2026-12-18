@@ -25,24 +25,39 @@
   "type": "module",
   "scripts": {
     "prepare": "prek install",
+    "dev": "bun run --parallel \"vite apps/web\" \"vite build apps/web && electrobun dev --watch\"",
     "lint": "oxlint --disable-nested-config --deny-warnings --type-aware",
     "format": "oxfmt --disable-nested-config",
+    "types": "bun scripts/electrobun-types.ts",
     "typecheck": "bun check --no-script",
     "secrets": "betterleaks git --no-banner --log-level warn --redact .",
     "secrets-files": "betterleaks fs --no-banner --log-level warn --redact",
     "commit-msg": "commitlint",
     "untracked": "bun scripts/untracked.ts",
-    "check": "bun run lint && bun run format --check && bun run typecheck"
+    "patches": "bun scripts/patches.ts",
+    "check": "bun run patches && bun run lint && bun run format --check && bun run typecheck"
+  },
+  "dependencies": {
+    "@angular/common": "22.4.0-next.2",
+    "@angular/compiler": "22.4.0-next.2",
+    "@angular/core": "22.4.0-next.2",
+    "@angular/platform-browser": "22.4.0-next.2",
+    "rxjs": "7.8.2"
   },
   "devDependencies": {
+    "@angular/compiler-cli": "22.4.0-next.2",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
     "@j178/prek": "0.6.1",
+    "@push-based/vite-plugin-ngp": "0.4.7",
     "@types/bun": "1.4.5",
     "betterleaks": "2.0.3",
+    "electrobun": "2.0.8",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
-    "tsrs": "7.1.0-rc.5"
+    "tsrs": "7.1.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.4"
   },
   "commitlint": {
     "defaultIgnores": false,
@@ -51,5 +66,8 @@
     ]
   },
   "packageManager": "bun@1.4.5",
+  "patchedDependencies": {
+    "@push-based/vite-plugin-ngp@0.4.7": "patches/@push-based%2Fvite-plugin-ngp@0.4.7.patch"
+  },
   "trustedDependencies": []
 }

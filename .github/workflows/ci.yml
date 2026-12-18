@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+    # edited: rerun when the title changes, it becomes the squash commit subject.
+    types: [opened, synchronize, reopened, edited]
+
+# Nothing by default; each job lists what it needs.
+permissions: {}
+
+# A newer push to the same branch or pull request makes the older run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      # Actions are pinned to commit SHAs: tags can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The secret scan reads the whole history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+          no-cache: true
+      # No hooks in CI: prepare is skipped.
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # Before the other checks, so a leaked secret is reported even when one of them fails.
+      - run: bun run secrets
+      - run: bun audit
+      - run: bun run check
+      # A squash merge takes the title as the commit subject. Through env, never ${{ }} inside run:
+      # the title is user input.
+      - if: github.event_name == 'pull_request'
+        run: printf '%s\n' "$PR_TITLE" | bun run commit-msg
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}

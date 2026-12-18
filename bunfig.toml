@@ -1,0 +1,52 @@
+# Every behavior is explicit. Reference: https://bun.com/docs/runtime/bunfig
+# No anonymous crash reports, no implicit .env loading.
+telemetry = false
+env = false
+
+[install]
+registry = "https://registry.npmjs.org/"
+exact = true
+# Never install a package on the fly. Only our own `prepare` runs on install: dependency scripts
+# are blocked by the empty `trustedDependencies` in package.json, which also drops Bun's default list.
+auto = "disable"
+# Explicit, so the node_modules layout does not change with Bun's default.
+linker = "hoisted"
+minimumReleaseAge = 604800 # 7 days
+# Versions still in quarantine, as "package@version". Remove an entry, with the comment that names
+# it, once its quarantine ends.
+# Platform bindings are optional deps: the age gate drops them from bun.lock silently, so each
+# supported platform is listed: Windows, macOS and Linux on x64. Add arm64 when someone needs it.
+minimumReleaseAgeExcludes = [
+  # tsrs@7.1.0-rc.5: published 2026-12-15, quarantine ends 2026-12-22.
+  "tsrs@7.1.0-rc.5",
+  "@tsrs/darwin-x64@7.1.0-rc.5",
+  "@tsrs/linux-x64-gnu@7.1.0-rc.5",
+  "@tsrs/linux-x64-musl@7.1.0-rc.5",
+  "@tsrs/win32-x64@7.1.0-rc.5",
+  # oxlint@1.98.0: published 2026-12-14, quarantine ends 2026-12-21.
+  "oxlint@1.98.0",
+  "@oxlint/binding-darwin-x64@1.98.0",
+  "@oxlint/binding-linux-x64-gnu@1.98.0",
+  "@oxlint/binding-linux-x64-musl@1.98.0",
+  "@oxlint/binding-win32-x64-msvc@1.98.0",
+  # oxfmt@0.83.0: published 2026-12-14, quarantine ends 2026-12-21.
+  "oxfmt@0.83.0",
+  "@oxfmt/binding-darwin-x64@0.83.0",
+  "@oxfmt/binding-linux-x64-gnu@0.83.0",
+  "@oxfmt/binding-linux-x64-musl@0.83.0",
+  "@oxfmt/binding-win32-x64-msvc@0.83.0",
+  # betterleaks@2.0.3: published 2026-12-16, quarantine ends 2026-12-23.
+  # shortcut: 2.0.3 has no macOS build, so the secret scan fails on macOS; update betterleaks once a
+  # release ships one.
+  "betterleaks@2.0.3",
+  "@betterleaks/sdk@2.0.3",
+  "@betterleaks/cli-linux-x64@2.0.3",
+  "@betterleaks/cli-win32-x64@2.0.3",
+]
+
+[run]
+# Bun Shell runs package.json scripts the same way on every OS.
+shell = "bun"
+# Always execute scripts with Bun, even when a shebang says node.
+bun = true
+noOrphans = true

@@ -1,0 +1,55 @@
+{
+  "name": "kontor",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Local-first desktop workspace for freelancers",
+  "keywords": [
+    "bun",
+    "desktop",
+    "freelance",
+    "local-first",
+    "workspace"
+  ],
+  "homepage": "https://github.com/draylegend/kontor#readme",
+  "bugs": "https://github.com/draylegend/kontor/issues",
+  "license": "MIT",
+  "author": {
+    "name": "Vladimir Drayling",
+    "email": "vladimir@draylegend.dev",
+    "url": "https://draylegend.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/draylegend/kontor.git"
+  },
+  "type": "module",
+  "scripts": {
+    "prepare": "prek install",
+    "lint": "oxlint --disable-nested-config --deny-warnings --type-aware",
+    "format": "oxfmt --disable-nested-config",
+    "typecheck": "bun check --no-script",
+    "secrets": "betterleaks git --no-banner --log-level warn --redact .",
+    "secrets-files": "betterleaks fs --no-banner --log-level warn --redact",
+    "commit-msg": "commitlint",
+    "untracked": "bun scripts/untracked.ts",
+    "check": "bun run lint && bun run format --check && bun run typecheck"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@j178/prek": "0.6.1",
+    "@types/bun": "1.4.5",
+    "betterleaks": "2.0.3",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "tsrs": "7.1.0-rc.5"
+  },
+  "commitlint": {
+    "defaultIgnores": false,
+    "extends": [
+      "@commitlint/config-conventional"
+    ]
+  },
+  "packageManager": "bun@1.4.5",
+  "trustedDependencies": []
+}

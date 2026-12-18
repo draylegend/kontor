@@ -1,0 +1,10 @@
+# Codex command rules for this repo (AGENTS.md). Codex loads them only in a trusted project.
+# Codex applies the most restrictive matching decision: forbidden > prompt > allow.
+
+prefix_rule(pattern = ["git", "commit"], decision = "prompt", justification = "Commit only on an explicit request")
+prefix_rule(pattern = ["git", "push"], decision = "prompt", justification = "Push only after explicit approval")
+prefix_rule(pattern = ["gh", "pr", "merge"], decision = "prompt", justification = "Merge only after explicit approval")
+prefix_rule(pattern = ["gh", "api"], decision = "prompt", justification = "The API can change repository settings")
+prefix_rule(pattern = ["npx"], decision = "forbidden", justification = "Auto-installs unpinned packages")
+prefix_rule(pattern = ["bunx"], decision = "forbidden", justification = "Auto-installs unpinned packages")
+prefix_rule(pattern = ["bun", "x"], decision = "forbidden", justification = "Auto-installs unpinned packages")

@@ -1,0 +1,6 @@
+[languages.oxfmt]
+prefer = true
+runOnSave = true
+
+[spelling]
+projectWords = ["bunfig"]

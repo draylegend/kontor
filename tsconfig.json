@@ -1,0 +1,38 @@
+// Root base config. Each project (runtime, UI, workers) extends it and adds what it needs:
+// `lib`, `types`, decorators or test globals.
+{
+  "compilerOptions": {
+    // Evergreen runtimes only.
+    // ESNext rather than ES2025: editors often ship an older TypeScript
+    // service that does not know the newest yearly lib name yet.
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "module": "Preserve",
+    "moduleDetection": "force",
+
+    // ESM, moved by bundlers, not tsc.
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "noEmit": true,
+
+    // Explicit even though TS 6 defaults it to true: editors and tools may
+    // run an older TS, and exactOptionalPropertyTypes requires it.
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+
+    // This project runs on Bun; a framework project overrides this.
+    "types": ["bun"],
+    "skipLibCheck": true
+  },
+  "include": ["**/*.ts"]
+}

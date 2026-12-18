@@ -1,0 +1,45 @@
+# Git hooks, registered by `bun install` (prepare in package.json). Each hook runs a package.json
+# script that CI also runs; CI scans the whole history where the hook scans staged files. prek
+# stashes unstaged changes, so hooks see the commit.
+default_install_hook_types = ["pre-commit", "commit-msg"]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+# The tree is ready before a commit: every file is either tracked or in .gitignore.
+id = "untracked"
+name = "no untracked files"
+entry = "bun run untracked"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+[[repos.hooks]]
+# Scans the staged files as they will be committed, not the diff: removing a leaked secret must pass.
+# Skipped when no file is staged, since betterleaks fs without a path scans the whole folder.
+id = "secrets"
+name = "secrets in staged files"
+entry = "bun run secrets-files"
+language = "system"
+stages = ["pre-commit"]
+
+[[repos.hooks]]
+id = "check"
+name = "bun run check"
+entry = "bun run check"
+language = "system"
+stages = ["pre-commit"]
+pass_filenames = false
+always_run = true
+
+# prek appends the message file. fixup!, Revert and Merge messages fail too (defaultIgnores in
+# package.json): a squash merge puts the pull request title on dev, and CI checks it the same way.
+[[repos.hooks]]
+id = "commit-msg"
+name = "Conventional Commits"
+entry = "bun run commit-msg --edit"
+language = "system"
+stages = ["commit-msg"]
+always_run = true

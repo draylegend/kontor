@@ -22,6 +22,9 @@
     "type": "git",
     "url": "git+https://github.com/draylegend/kontor.git"
   },
+  "workspaces": [
+    "libs/*"
+  ],
   "type": "module",
   "scripts": {
     "prepare": "prek install",

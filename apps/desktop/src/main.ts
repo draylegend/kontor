@@ -9,7 +9,16 @@ const url =
     ? 'http://localhost:5173'
     : 'views://app/index.html';
 
-const rpc = BrowserView.defineRPC<AppRpc>({ handlers: { requests: { ping: () => 'ok' } } });
+const rpc = BrowserView.defineRPC<AppRpc>({
+  handlers: {
+    requests: {
+      // shortcut: a fixed list, the mailbox is not read yet; replace with watch() in the next step.
+      connect: ({ user }) => [
+        { uid: 1, from: user, subject: 'Hello from the stub', date: new Date().toISOString() },
+      ],
+    },
+  },
+});
 
 // oxlint-disable-next-line no-new -- the window lives as long as the app; nothing holds the reference
 new BrowserWindow({ title: 'Kontor', url, rpc });

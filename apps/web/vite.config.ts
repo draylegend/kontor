@@ -6,6 +6,10 @@ export default defineConfig({
   // Relative URLs: Electrobun serves the build from views://app/.
   base: './',
   plugins: [ngp()],
+  // Electrobun 2 keeps its SDK in .hutch/devkit (fetched by `bun run dev`); the npm package only throws.
+  resolve: {
+    alias: { 'electrobun/view': `${import.meta.dirname}/../../.hutch/devkit/api/browser/index.ts` },
+  },
   // Outside root, so Vite needs emptyOutDir to clear it.
   build: { outDir: '../../dist/apps/web', emptyOutDir: true },
   // apps/desktop/src/main.ts loads Vite's default port in dev; fail rather than move to another.

@@ -39,6 +39,8 @@ export default {
     'typescript/no-namespace': 'error',
     'typescript/no-non-null-assertion': 'error',
     'typescript/no-require-imports': 'error',
+    // Library and platform types are declared mutable; our own types are readonly instead.
+    'typescript/prefer-readonly-parameter-types': 'off',
     'typescript/no-var-requires': 'error',
   },
 } satisfies OxlintConfig;

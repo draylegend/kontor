@@ -1,10 +1,19 @@
 import type { RPCSchema } from 'electrobun/view';
 
-export type Account = Readonly<{ host: string; port: number; user: string; pass: string }>;
-export type Mail = Readonly<{ uid: number; from: string; subject: string; date: string }>;
+export interface Account {
+  readonly user: string;
+  readonly pass: string;
+}
+
+export interface Mail {
+  readonly uid: number;
+  readonly from: string;
+  readonly subject: string;
+  readonly date: string;
+}
 
 /** What apps/web may ask apps/desktop, and what apps/desktop may push to apps/web. */
-export type AppRpc = {
-  bun: RPCSchema<{ requests: { connect: { params: Account; response: readonly Mail[] } } }>;
-  webview: RPCSchema;
-};
+export interface AppRpc {
+  bun: RPCSchema<{ requests: { connect: { params: Account; response: void } } }>;
+  webview: RPCSchema<{ messages: { mails: readonly Mail[]; mailError: string } }>;
+}

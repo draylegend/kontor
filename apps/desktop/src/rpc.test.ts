@@ -1,21 +1,28 @@
-import { beforeEach, expect, mock, test } from 'bun:test';
+import { beforeEach, expect, mock, setSystemTime, spyOn, test } from 'bun:test';
+import { once } from 'node:events';
+import { setImmediate } from 'node:timers/promises';
 
-import type { Account, AppRpc } from '@kontor/rpc';
+import type { AppRpc } from '@kontor/rpc';
 import type { ElectrobunRPCConfig } from 'electrobun/view';
 import { ImapFlow } from 'imapflow';
 
-import type { login } from './auth/login';
+import type { isRefused, login } from './auth/login';
 import type { watch } from './mail/watch';
 import type { rpc } from './rpc';
 
 let rpcConfig: ElectrobunRPCConfig<AppRpc, 'bun'> | undefined;
 const sent: Parameters<typeof rpc.send.mails>[0][] = [];
 const errors: Parameters<typeof rpc.send.mailError>[0][] = [];
-// The client each user's login resolves to; a user missing here is refused.
-const logins = new Map<string, Promise<ImapFlow>>();
-// Never connects; its host names the account, so a test sees whose mail reached the window.
-const clientOf = (user: string) =>
-  Promise.resolve(new ImapFlow({ host: user, port: 993, auth: { user, pass: '' }, logger: false }));
+// How the next logins end, in order; after the last one the server refuses the account.
+const logins: (typeof login)[] = [];
+// The pauses between logins, skipped.
+const sleep = spyOn(Bun, 'sleep').mockResolvedValue();
+
+const refused = () => Promise.reject(new Error('refused'));
+const offline = () => Promise.reject(new Error('offline'));
+// Never connects; its host names the mailbox, so a test sees whose mail reached the window.
+const mailbox = (host: string) => () =>
+  Promise.resolve(new ImapFlow({ host, port: 993, auth: { user: '', pass: '' }, logger: false }));
 
 await mock.module('electrobun/main/browser-view', () => ({
   BrowserView: {
@@ -35,86 +42,90 @@ await mock.module('electrobun/main/browser-view', () => ({
   },
 }));
 await mock.module('./auth/login', () => ({
-  login: (({ user }) =>
-    logins.get(user) ?? Promise.reject(new Error(`${user} refused`))) satisfies typeof login,
+  login: (account => (logins.shift() ?? refused)(account)) satisfies typeof login,
+  isRefused: (error => String(error) === 'Error: refused') satisfies typeof isRefused,
 }));
 await mock.module('./mail/watch', () => ({
-  // One batch from the client it was given.
-  *watch(...[client, signal]: Parameters<typeof watch>) {
-    // Like the real one, rejects once aborted.
-    if (client.host === 'stopped') signal.throwIfAborted();
-    if (client.host === 'dropped') throw new Error('connection dropped');
-    yield [{ uid: 1, from: client.host, subject: '', date: '' }];
+  // Yields one message, the next after the last known; ends only by rejecting, like the real one.
+  async *watch(...[client, signal, lastKnownUid = 0]: Parameters<typeof watch>) {
+    yield [{ uid: lastKnownUid + 1, from: client.host, subject: '', date: '' }];
+    if (client.host === 'drops') throw new Error('connection dropped');
+    await once(signal, 'abort');
+    signal.throwIfAborted();
   },
 }));
 await import('./rpc');
-const connect = async (account: Account) => {
+
+/** What the form does; then lets the mailbox run until it has to wait. */
+const connect = async () => {
   const requests = rpcConfig?.handlers.requests;
   // rpc.ts gives one handler per request, never the single catch-all function.
   if (typeof requests !== 'object') throw new TypeError('rpc.ts did not define its requests');
-  await requests.connect?.(account);
+  await requests.connect?.({ user: '', pass: '' });
+  await setImmediate();
 };
 
 // The mocks outlive a test; what they recorded must not.
 beforeEach(() => {
   sent.length = 0;
   errors.length = 0;
-  logins.clear();
+  logins.length = 0;
+  sleep.mockClear();
+  setSystemTime();
 });
 
-test('a refused login rejects connect, so the form shows why', async () => {
-  expect(await connect({ user: 'nobody', pass: '' }).catch(String)).toBe('Error: nobody refused');
-  expect(sent).toEqual([]);
+test('a refused account is reported and not tried again', async () => {
+  await connect();
+
+  expect(errors).toEqual(['Error: refused']);
+  expect(sleep).not.toHaveBeenCalled();
 });
 
-test('a newer connect drops the mail of the one it replaced', async () => {
-  const slow = Promise.withResolvers<ImapFlow>();
-  logins.set('old', slow.promise);
-  logins.set('new', clientOf('new'));
+test('after a drop says why, then goes on from the next message', async () => {
+  logins.push(mailbox('drops'), mailbox('stays'));
+  await connect();
 
-  const old = connect({ user: 'old', pass: '' });
-  await connect({ user: 'new', pass: '' });
-  void clientOf('old').then(slow.resolve);
-  await old;
-  // Lets both background loops run to their end.
-  await Bun.sleep(0);
-
-  expect(sent.map(([mail]) => mail?.from)).toEqual(['new']);
+  expect(errors).toEqual(['', 'Error: connection dropped', '']);
+  expect(sent.flat().map(mail => `${mail.from} ${mail.uid}`)).toEqual(['drops 1', 'stays 2']);
 });
 
-test('a login refused after a newer connect is not reported', async () => {
-  const slow = Promise.withResolvers<ImapFlow>();
-  logins.set('typo', slow.promise);
-  logins.set('new', clientOf('new'));
+test('pauses longer after each failure, and from the start after a long connection', async () => {
+  const dropsAfterMinute = () => {
+    setSystemTime(Date.now() + 61_000);
+    return mailbox('drops')();
+  };
+  logins.push(...Array.from({ length: 7 }, () => offline), dropsAfterMinute, mailbox('drops'));
+  await connect();
 
-  const typo = connect({ user: 'typo', pass: '' });
-  await connect({ user: 'new', pass: '' });
-  slow.reject(new Error('typo refused'));
-
-  expect(await typo.catch(String)).toBeUndefined();
+  expect(sleep.mock.calls.flat()).toEqual([
+    1000, 2000, 4000, 8000, 16_000, 32_000, 60_000, 1000, 2000,
+  ]);
 });
 
-test('a mailbox stopped by a newer connect is not reported as an error', async () => {
-  const slow = Promise.withResolvers<ImapFlow>();
-  logins.set('stopped', slow.promise);
-  logins.set('new', clientOf('new'));
+test('a newer connect stops the older mailbox without an error', async () => {
+  logins.push(mailbox('old'), mailbox('new'));
+  await connect();
+  await connect();
 
-  const stopped = connect({ user: 'stopped', pass: '' });
-  await connect({ user: 'new', pass: '' });
-  slow.resolve(clientOf('stopped'));
-  await stopped;
-  // Lets the background loop reach its error.
-  await Bun.sleep(0);
-
-  expect(errors).toEqual([]);
+  expect(sent.flat().map(mail => mail.from)).toEqual(['old', 'new']);
+  expect(errors).toEqual(['', '']);
 });
 
-test('a mailbox that fails after login tells the window why', async () => {
-  logins.set('dropped', clientOf('dropped'));
+test('a login that ends after a newer connect reaches the window neither way', async () => {
+  const signedIn = Promise.withResolvers<ImapFlow>();
+  const notSignedIn = Promise.withResolvers<ImapFlow>();
+  logins.push(
+    () => signedIn.promise,
+    () => notSignedIn.promise,
+    mailbox('new'),
+  );
+  await connect();
+  await connect();
+  await connect();
+  signedIn.resolve(await mailbox('old')());
+  notSignedIn.reject(new Error('refused'));
+  await setImmediate();
 
-  await connect({ user: 'dropped', pass: '' });
-  // Lets the background loop reach its error.
-  await Bun.sleep(0);
-
-  expect(errors).toEqual(['Error: connection dropped']);
+  expect(sent.flat().map(mail => mail.from)).toEqual(['new']);
+  expect(errors).toEqual(['']);
 });

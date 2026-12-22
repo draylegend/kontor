@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component } from '@angular/core';
 import type { Account } from '@kontor/rpc';
 
 import rpc, { mailError, mails } from '../rpc';
@@ -20,19 +20,15 @@ import rpc, { mailError, mails } from '../rpc';
       </label>
       <button>Connect</button>
     </form>
-    <output role="alert">{{ error() }}</output>
   `,
 })
 export default class Login {
-  protected readonly error = signal('');
-
   protected async connect(account: Account) {
     // The list belongs to the mailbox being replaced.
     mails.set([]);
     mailError.set('');
-    this.error.set('');
     await rpc.request.connect(account).catch((error: unknown) => {
-      this.error.set(String(error));
+      mailError.set(String(error));
     });
   }
 }

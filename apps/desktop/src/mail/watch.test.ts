@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
-import { once } from 'node:events';
 
 import { ImapFlow } from 'imapflow';
 import imapkit from 'imapkit';
@@ -48,17 +47,36 @@ test('yields the inbox, then each new mail once; logs out on abort', async () =>
   expect(client.usable).toBe(false);
 });
 
+test('after a reconnect yields only what arrived since', async () => {
+  deliver('seen');
+  deliver('missed');
+  const mails = watch(client, new AbortController().signal, 1);
+
+  expect((await mails.next()).value?.map(mail => mail.subject)).toEqual(['missed']);
+  await mails.return();
+});
+
+test('yields an empty batch when nothing arrived since, so the caller knows it is connected', async () => {
+  deliver('seen');
+  const mails = watch(client, new AbortController().signal, 1);
+
+  expect((await mails.next()).value).toEqual([]);
+  await mails.return();
+});
+
 test('rejects when the server closes the connection', async () => {
-  const end = watch(client, new AbortController().signal).next();
-  await once(client, 'mailboxOpen');
+  const mails = watch(client, new AbortController().signal);
+  expect((await mails.next()).value).toEqual([]);
+  const end = mails.next();
   await server.stop();
 
   expect(await end.catch(String)).toBe('Error: The server closed the connection');
 });
 
 test('rejects with the cause when the connection breaks', async () => {
-  const end = watch(client, new AbortController().signal).next();
-  await once(client, 'mailboxOpen');
+  const mails = watch(client, new AbortController().signal);
+  await mails.next();
+  const end = mails.next();
   // What imapflow does on a socket error, e.g. when the network goes away.
   client.emit('error', new Error('ECONNRESET'));
   client.close();
@@ -69,8 +87,9 @@ test('rejects with the cause when the connection breaks', async () => {
 
 test('a connection that breaks during the logout does not crash the app', async () => {
   const stop = new AbortController();
-  const end = watch(client, stop.signal).next();
-  await once(client, 'mailboxOpen');
+  const mails = watch(client, stop.signal);
+  await mails.next();
+  const end = mails.next();
   stop.abort();
 
   // Emitting an error nobody listens to throws.

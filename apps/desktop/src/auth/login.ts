@@ -25,3 +25,11 @@ export const login = async (account: Account) => {
   });
   return client;
 };
+
+/** Whether `login` failed because the server refused the account, not because of the connection. */
+export const isRefused = (error: unknown) =>
+  error instanceof Error &&
+  error.cause instanceof Error &&
+  Reflect.get(error.cause, 'authenticationFailed') === true &&
+  // The server's own temporary failure (RFC 5530), sent as a refusal too.
+  Reflect.get(error.cause, 'serverResponseCode') !== 'UNAVAILABLE';

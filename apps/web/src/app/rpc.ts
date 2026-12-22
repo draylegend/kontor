@@ -9,8 +9,6 @@ export const mails = signal<readonly Mail[]>([]);
 export const mailError = signal('');
 
 const rpc = Electroview.defineRPC<AppRpc>({
-  // Electrobun gives up after 1 s; a mailbox login takes longer and imapflow has its own timeouts.
-  maxRequestTime: Infinity,
   handlers: {
     messages: {
       mails: added => {

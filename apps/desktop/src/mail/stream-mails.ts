@@ -1,0 +1,37 @@
+import type { Account } from '@kontor/rpc';
+
+import { isRefused, login } from '../auth/login';
+import type { rpc } from '../rpc';
+import { watch } from './watch';
+
+/** Sends the inbox to the window, then each new mail; after a drop signs in again and goes on. */
+export const streamMails = async (account: Account, send: typeof rpc.send, signal: AbortSignal) => {
+  // UID of the newest message sent so far.
+  let lastKnownUid = 0;
+  let failures = 0;
+  while (!signal.aborted) {
+    const started = Date.now();
+    try {
+      // oxlint-disable-next-line no-await-in-loop -- one connection at a time
+      for await (const mails of watch(await login(account), signal, lastKnownUid)) {
+        // A newer connect replaced this mailbox while its login or fetch was running.
+        if (signal.aborted) return;
+        // Connected: clears the error of the last drop.
+        send.mailError('');
+        send.mails(mails);
+        lastKnownUid = mails.at(-1)?.uid ?? lastKnownUid;
+      }
+    } catch (error) {
+      // Stopped by a newer connect, not a failure.
+      if (signal.aborted) return;
+      send.mailError(String(error));
+      // A refused account stays refused, and retrying could lock it.
+      if (isRefused(error)) return;
+      // 1 s, 2 s, 4 s … 60 s; from the start again once a connection has held for a minute.
+      if (Date.now() - started > 60_000) failures = 0;
+      // oxlint-disable-next-line no-await-in-loop -- the next login waits for this pause
+      await Bun.sleep(Math.min(1000 * 2 ** failures, 60_000));
+      failures += 1;
+    }
+  }
+};

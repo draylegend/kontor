@@ -16,6 +16,8 @@
   },
   "files": [
     ".hutch/devkit/api/config/ElectrobunConfig.ts",
+    ".hutch/devkit/api/browser/index.ts",
+    ".hutch/devkit/api/sdks/main/entries/browser-view.ts",
     ".hutch/devkit/api/sdks/main/entries/browser-window.ts",
     ".hutch/devkit/api/sdks/main/entries/updater.ts"
   ]

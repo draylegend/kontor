@@ -58,7 +58,7 @@
     "@types/bun": "1.5.0",
     "betterleaks": "2.0.3",
     "electrobun": "2.0.8",
-    "imapkit": "6.4.1",
+    "imapkit": "6.5.0",
     "oxfmt": "0.83.0",
     "oxlint": "1.98.0",
     "tsrs": "7.1.0",

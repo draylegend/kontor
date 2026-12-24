@@ -1,7 +1,8 @@
 # Product
 
-Kontor is a local-first desktop workspace for freelancers. It turns incoming mail into project
-status. Creating content comes later.
+Kontor is a local-first desktop workspace for freelance work. Everything around a project is
+prepared automatically, from the first mail to the payment; decisions and confirmations stay with
+the user.
 
 Principles: real-time · human-in-the-loop · open source · local-first.
 

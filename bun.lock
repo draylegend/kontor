@@ -9,7 +9,7 @@
         "@angular/compiler": "22.4.0-next.2",
         "@angular/core": "22.4.0-next.2",
         "@angular/platform-browser": "22.4.0-next.2",
-        "imapflow": "2.12.2",
+        "imapflow": "2.15.0",
         "rxjs": "7.8.2",
       },
       "devDependencies": {
@@ -408,7 +408,7 @@
 
     "imap-handler": ["imap-handler@1.4.0", "", {}, "sha512-/Vsz6s9pHmoy8rRkyVu1TnodNmBHOVBudme8wHLZPCmtR/cJmbLmhYhJTi+qK7ZlFTQyIG/yFlh9wqvnigGkpg=="],
 
-    "imapflow": ["imapflow@2.12.2", "", { "dependencies": { "@zone-eu/mailsplit": "5.4.31", "encoding-japanese": "2.5.0", "iconv-lite": "0.7.3", "libbase64": "1.4.1", "libmime": "5.6.5", "libqp": "3.0.2", "pino": "10.3.1", "socks": "2.8.11" } }, "sha512-GnccN3rytpmsbEriYi3R1gLqWnXH2Dp4iAWYcY3sAUNRZ2zpBz8qSB0YSDTa58NSeTA6VGlAPMfbauQo0gnUGA=="],
+    "imapflow": ["imapflow@2.15.0", "", { "dependencies": { "@zone-eu/mailsplit": "5.4.31", "encoding-japanese": "2.5.0", "iconv-lite": "0.7.3", "libbase64": "1.4.1", "libmime": "5.6.5", "libqp": "3.0.2", "pino": "10.3.1", "socks": "2.8.11" } }, "sha512-2JTBKRhPK77sMKPPnze+NYRX9LdxrfMdfSJll+1/0LY/dyTGkHCYxxasPmP4icYz51ABRkEZwvJE2J1gY56cZw=="],
 
     "imapkit": ["imapkit@6.5.0", "", { "dependencies": { "imap-handler": "1.4.0" }, "peerDependencies": { "smtp-server": "^3.19.17" }, "optionalPeers": ["smtp-server"], "bin": { "imapkit": "bin/imapkit.js" } }, "sha512-iXPtnf06guwYXGUdjpEo4dfRSpitoGmpOFhZuBWVy7v5oBwp43kryTKyY8cPJEscV2VdB8utCHWBoCFMyr7Ugg=="],
 

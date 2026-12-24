@@ -31,6 +31,7 @@
     "dev": "bun run --parallel \"vite apps/web\" \"vite build apps/web && electrobun dev --watch\"",
     "lint": "oxlint --disable-nested-config --deny-warnings --type-aware",
     "format": "oxfmt --disable-nested-config",
+    "format-staged": "bun run format && git add --update",
     "types": "bun scripts/electrobun-types.ts",
     "typecheck": "bun check --no-script",
     "secrets": "betterleaks git --no-banner --log-level warn --redact .",

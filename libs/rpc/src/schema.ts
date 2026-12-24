@@ -14,6 +14,18 @@ export interface Mail {
 
 /** What apps/web may ask apps/desktop, and what apps/desktop may push to apps/web. */
 export interface AppRpc {
-  bun: RPCSchema<{ requests: { connect: { params: Account; response: void } } }>;
-  webview: RPCSchema<{ messages: { mails: readonly Mail[]; mailError: string } }>;
+  bun: RPCSchema<{
+    requests: {
+      connect: { params: Account; response: void };
+      resume: { params: void; response: void };
+    };
+  }>;
+  webview: RPCSchema<{
+    messages: {
+      mails: readonly Mail[];
+      mailError: string;
+      keychainError: string;
+      signedIn: boolean;
+    };
+  }>;
 }

@@ -8,6 +8,12 @@ export const mails = signal<readonly Mail[]>([]);
 /** Why INBOX stopped updating, empty while it updates. */
 export const mailError = signal('');
 
+/** Why the account was not stored in the OS keychain, empty when it was. */
+export const keychainError = signal('');
+
+/** False when the user has to sign in; true at first, so the form does not flash on start. */
+export const signedIn = signal(true);
+
 const rpc = Electroview.defineRPC<AppRpc>({
   handlers: {
     messages: {
@@ -16,6 +22,12 @@ const rpc = Electroview.defineRPC<AppRpc>({
       },
       mailError: error => {
         mailError.set(error);
+      },
+      keychainError: error => {
+        keychainError.set(error);
+      },
+      signedIn: accepted => {
+        signedIn.set(accepted);
       },
     },
   },

@@ -3,6 +3,7 @@ import { once } from 'node:events';
 import { setImmediate } from 'node:timers/promises';
 
 import type { AppRpc } from '@kontor/rpc';
+import type { Updater } from 'electrobun/main/updater';
 import type { ElectrobunRPCConfig } from 'electrobun/view';
 import { ImapFlow } from 'imapflow';
 
@@ -13,10 +14,21 @@ import type { rpc } from './rpc';
 let rpcConfig: ElectrobunRPCConfig<AppRpc, 'bun'> | undefined;
 const sent: Parameters<typeof rpc.send.mails>[0][] = [];
 const errors: Parameters<typeof rpc.send.mailError>[0][] = [];
+const keychainErrors: Parameters<typeof rpc.send.keychainError>[0][] = [];
+const signedIns: Parameters<typeof rpc.send.signedIn>[0][] = [];
 // How the next logins end, in order; after the last one the server refuses the account.
 const logins: (typeof login)[] = [];
 // The pauses between logins, skipped.
 const sleep = spyOn(Bun, 'sleep').mockResolvedValue();
+// Stands in for the real keychain: values by entry name.
+const keychain = new Map<string, string>();
+const save = spyOn(Bun.secrets, 'set').mockImplementation(({ name, value }) => {
+  keychain.set(name, value);
+  return Promise.resolve();
+});
+const load = spyOn(Bun.secrets, 'get').mockImplementation(({ name }) =>
+  Promise.resolve(keychain.get(name) ?? null),
+);
 
 const refused = () => Promise.reject(new Error('refused'));
 const offline = () => Promise.reject(new Error('offline'));
@@ -24,7 +36,19 @@ const offline = () => Promise.reject(new Error('offline'));
 const mailbox = (host: string) => () =>
   Promise.resolve(new ImapFlow({ host, port: 993, auth: { user: '', pass: '' }, logger: false }));
 
+// One mock for both: outside the app every electrobun/main path resolves to the same file.
 await mock.module('electrobun/main/browser-view', () => ({
+  Updater: {
+    getLocalInfo: () =>
+      Promise.resolve({
+        identifier: 'test',
+        name: '',
+        version: '',
+        hash: '',
+        channel: '',
+        baseUrl: '',
+      }),
+  } satisfies Partial<typeof Updater>,
   BrowserView: {
     defineRPC: (config: typeof rpcConfig) => {
       rpcConfig = config;
@@ -35,6 +59,12 @@ await mock.module('electrobun/main/browser-view', () => ({
           },
           mailError: error => {
             errors.push(error);
+          },
+          keychainError: error => {
+            keychainErrors.push(error);
+          },
+          signedIn: accepted => {
+            signedIns.push(accepted);
           },
         } satisfies Partial<typeof rpc.send>,
       };
@@ -56,12 +86,25 @@ await mock.module('./mail/watch', () => ({
 }));
 await import('./rpc');
 
+const requests = rpcConfig?.handlers.requests;
+// rpc.ts gives one handler per request, never the single catch-all function.
+if (typeof requests !== 'object') throw new TypeError('rpc.ts did not define its requests');
+
 /** What the form does; then lets the mailbox run until it has to wait. */
-const connect = async () => {
-  const requests = rpcConfig?.handlers.requests;
-  // rpc.ts gives one handler per request, never the single catch-all function.
-  if (typeof requests !== 'object') throw new TypeError('rpc.ts did not define its requests');
-  await requests.connect?.({ user: '', pass: '' });
+const connect = async (user = '') => {
+  await requests.connect?.({ user, pass: '' });
+  await setImmediate();
+};
+
+/** Puts an account into the keychain for the next resume. */
+const store = () => {
+  keychain.set('user', 'stored');
+  keychain.set('stored', 'secret');
+};
+
+/** What the window does when it opens. */
+const resume = async () => {
+  await requests.resume?.();
   await setImmediate();
 };
 
@@ -69,8 +112,12 @@ const connect = async () => {
 beforeEach(() => {
   sent.length = 0;
   errors.length = 0;
+  keychainErrors.length = 0;
+  signedIns.length = 0;
   logins.length = 0;
+  keychain.clear();
   sleep.mockClear();
+  save.mockClear();
   setSystemTime();
 });
 
@@ -128,4 +175,102 @@ test('a login that ends after a newer connect reaches the window neither way', a
 
   expect(sent.flat().map(mail => mail.from)).toEqual(['new']);
   expect(errors).toEqual(['']);
+});
+
+test('stores only an account the server accepted and no newer connect replaced', async () => {
+  const signedIn = Promise.withResolvers<ImapFlow>();
+  logins.push(() => signedIn.promise, mailbox('new'));
+  await connect('replaced');
+  await connect('accepted');
+  signedIn.resolve(await mailbox('replaced')());
+  await connect('refused');
+
+  expect(save.mock.calls.flat().map(({ name, value, persist }) => [name, value, persist])).toEqual([
+    ['accepted', '', 'local'],
+    ['user', 'accepted', 'local'],
+  ]);
+  expect(keychainErrors).toEqual(['']);
+});
+
+test('a reconnect does not store the account again', async () => {
+  logins.push(mailbox('drops'), mailbox('stays'));
+  await connect('new');
+
+  expect(sent.flat().map(mail => mail.from)).toEqual(['drops', 'stays']);
+  expect(save.mock.calls.flat().map(({ name }) => name)).toEqual(['new', 'user']);
+});
+
+test('says why the account was not stored, keeps the one before, and mail still arrives', async () => {
+  store();
+  save.mockRejectedValueOnce(new Error('keychain locked'));
+  logins.push(mailbox('stays'));
+  await connect('new');
+
+  expect([...keychain]).toEqual([
+    ['user', 'stored'],
+    ['stored', 'secret'],
+  ]);
+  expect(keychainErrors).toEqual(['Error: keychain locked']);
+  expect(sent.flat().map(mail => mail.from)).toEqual(['stays']);
+  expect(errors).toEqual(['']);
+});
+
+test('signs in with the stored account when the window opens', async () => {
+  store();
+  const accounts: Parameters<typeof login>[0][] = [];
+  logins.push(account => {
+    accounts.push(account);
+    return mailbox('stays')();
+  });
+  await resume();
+
+  expect(accounts).toEqual([{ user: 'stored', pass: 'secret' }]);
+  expect(save).not.toHaveBeenCalled();
+  expect(signedIns).toEqual([true]);
+  expect(sent.flat().map(mail => mail.from)).toEqual(['stays']);
+});
+
+test('asks for the account when none is stored', async () => {
+  await resume();
+
+  expect(signedIns).toEqual([false]);
+  expect(errors).toEqual([]);
+});
+
+test('asks for the account again when the server refuses the stored one', async () => {
+  store();
+  await resume();
+
+  expect(signedIns).toEqual([false]);
+  expect(errors).toEqual(['Error: refused']);
+});
+
+test('says why the stored account cannot be read, and asks for it', async () => {
+  load.mockRejectedValueOnce(new Error('keychain locked'));
+  await resume();
+
+  expect(keychainErrors).toEqual(['Error: keychain locked']);
+  expect(signedIns).toEqual([false]);
+});
+
+test('offers the form until the stored account connects, and keeps trying', async () => {
+  store();
+  logins.push(offline, mailbox('stays'));
+  await resume();
+
+  expect(signedIns).toEqual([false, true]);
+  expect(errors).toEqual(['Error: offline', '']);
+});
+
+test('a keychain that fails after a newer connect does not bring the form back', async () => {
+  const read = Promise.withResolvers<string | null>();
+  load.mockReturnValueOnce(read.promise);
+  logins.push(mailbox('new'));
+  await resume();
+  await connect();
+  read.reject(new Error('keychain locked'));
+  await setImmediate();
+
+  expect(signedIns).toEqual([true]);
+  expect(keychainErrors).toEqual(['']);
 });

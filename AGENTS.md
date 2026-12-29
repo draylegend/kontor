@@ -12,6 +12,9 @@
 - New logic with a branch, parser or security impact gets a test. A known limit gets a comment `shortcut: <limit>, <when to upgrade>`.
 - Verify before claiming: run the checks that exist. Before reporting anything as unverified, investigate it; report it only if it truly cannot be checked, and say why.
 - Commits follow Conventional Commits: `feat: add csv export`, `fix(api): keep request order`.
+  The message covers everything in the diff. The subject alone is enough when it tells the whole
+  change; add a body when it does not: several changes, a removed file, a reason or a limit the
+  diff does not show. One line per point.
 - Never commit, push, delete files, add dependencies or change config without an explicit request.
 - Point to a page of a service with its direct link, never with a click path:
   `https://github.com/<owner>/<repo>/settings/rules`, not "Settings → Rules".

@@ -16,43 +16,35 @@ minimumReleaseAge = 604800 # 7 days
 # it, once its quarantine ends.
 # Platform bindings are optional deps: the age gate drops them from bun.lock silently, so each
 # supported platform is listed: Windows, macOS and Linux on x64. Add arm64 when someone needs it.
+# shortcut: betterleaks 2.0.3 has no macOS build, so the secret scan fails on macOS; update
+# betterleaks once a release ships one.
 minimumReleaseAgeExcludes = [
-  # @types/bun@1.5.0: published 2026-12-19, quarantine ends 2026-12-26.
-  "@types/bun@1.5.0",
-  "bun-types@1.5.0",
-  # tsrs@7.1.0: published 2026-12-18, quarantine ends 2026-12-25.
-  "tsrs@7.1.0",
-  "@tsrs/darwin-x64@7.1.0",
-  "@tsrs/linux-x64-gnu@7.1.0",
-  "@tsrs/linux-x64-musl@7.1.0",
-  "@tsrs/win32-x64@7.1.0",
-  # oxlint@1.98.0: published 2026-12-14, quarantine ends 2026-12-21.
-  "oxlint@1.98.0",
-  "@oxlint/binding-darwin-x64@1.98.0",
-  "@oxlint/binding-linux-x64-gnu@1.98.0",
-  "@oxlint/binding-linux-x64-musl@1.98.0",
-  "@oxlint/binding-win32-x64-msvc@1.98.0",
-  # oxfmt@0.83.0: published 2026-12-14, quarantine ends 2026-12-21.
-  "oxfmt@0.83.0",
-  "@oxfmt/binding-darwin-x64@0.83.0",
-  "@oxfmt/binding-linux-x64-gnu@0.83.0",
-  "@oxfmt/binding-linux-x64-musl@0.83.0",
-  "@oxfmt/binding-win32-x64-msvc@0.83.0",
-  # betterleaks@2.0.3: published 2026-12-16, quarantine ends 2026-12-23.
-  # shortcut: 2.0.3 has no macOS build, so the secret scan fails on macOS; update betterleaks once a
-  # release ships one.
-  "betterleaks@2.0.3",
-  "@betterleaks/sdk@2.0.3",
-  "@betterleaks/cli-linux-x64@2.0.3",
-  "@betterleaks/cli-win32-x64@2.0.3",
-  # vite@8.4.4: published 2026-12-15, quarantine ends 2026-12-22.
-  "vite@8.4.4",
-  # Angular 22.4.0-next.2: published 2026-12-17, quarantine ends 2026-12-24.
-  "@angular/core@22.4.0-next.2",
-  "@angular/common@22.4.0-next.2",
-  "@angular/compiler@22.4.0-next.2",
-  "@angular/compiler-cli@22.4.0-next.2",
-  "@angular/platform-browser@22.4.0-next.2",
+  # vite@8.4.6 and its rolldown@1.6.0: published 2026-12-24, quarantine ends 2026-12-31.
+  "vite@8.4.6",
+  "rolldown@1.6.0",
+  "@rolldown/binding-darwin-x64@1.6.0",
+  "@rolldown/binding-linux-x64-gnu@1.6.0",
+  "@rolldown/binding-linux-x64-musl@1.6.0",
+  "@rolldown/binding-win32-x64-msvc@1.6.0",
+  # vite-plugin-ngp@22.4.0-next.2.6: published 2026-12-28, quarantine ends 2027-01-04.
+  "@push-based/vite-plugin-ngp@22.4.0-next.2.6",
+  # oxlint@1.100.0: published 2026-12-28, quarantine ends 2027-01-04.
+  "oxlint@1.100.0",
+  "@oxlint/binding-darwin-x64@1.100.0",
+  "@oxlint/binding-linux-x64-gnu@1.100.0",
+  "@oxlint/binding-linux-x64-musl@1.100.0",
+  "@oxlint/binding-win32-x64-msvc@1.100.0",
+  # oxfmt@0.85.0: published 2026-12-28, quarantine ends 2027-01-04.
+  "oxfmt@0.85.0",
+  "@oxfmt/binding-darwin-x64@0.85.0",
+  "@oxfmt/binding-linux-x64-gnu@0.85.0",
+  "@oxfmt/binding-linux-x64-musl@0.85.0",
+  "@oxfmt/binding-win32-x64-msvc@0.85.0",
+  # imapflow@2.15.3 and the parsers it pins: published 2026-12-29, quarantine ends 2027-01-05.
+  "imapflow@2.15.3",
+  "@zone-eu/mailsplit@5.4.34",
+  "libmime@5.6.6",
+  "iconv-lite@0.7.4",
 ]
 
 [run]

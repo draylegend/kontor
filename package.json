@@ -39,35 +39,34 @@
     "secrets-files": "betterleaks fs --no-banner --log-level warn --redact",
     "commit-msg": "commitlint",
     "untracked": "bun scripts/untracked.ts",
-    "patches": "bun scripts/patches.ts",
-    "check": "bun run patches && bun run lint && bun run format --check && bun run typecheck"
+    "check": "bun run lint && bun run format --check && bun run typecheck"
   },
   "dependencies": {
     "@angular/common": "22.4.0-next.2",
     "@angular/compiler": "22.4.0-next.2",
     "@angular/core": "22.4.0-next.2",
     "@angular/platform-browser": "22.4.0-next.2",
-    "imapflow": "2.15.0",
+    "imapflow": "2.15.3",
     "rxjs": "7.8.2"
   },
   "devDependencies": {
     "@angular/compiler-cli": "22.4.0-next.2",
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
-    "@j178/prek": "0.6.1",
-    "@push-based/vite-plugin-ngp": "0.4.7",
+    "@j178/prek": "0.6.2",
+    "@push-based/vite-plugin-ngp": "22.4.0-next.2.6",
     "@tailwindcss/vite": "4.3.5",
     "@types/bun": "1.5.0",
     "betterleaks": "2.0.3",
     "electrobun": "2.0.8",
     "eslint-plugin-better-tailwindcss": "4.12.0",
     "imapkit": "6.5.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
     "tailwindcss": "4.3.5",
     "tsrs": "7.1.0",
     "typescript": "6.0.3",
-    "vite": "8.4.4"
+    "vite": "8.4.6"
   },
   "commitlint": {
     "defaultIgnores": false,
@@ -76,8 +75,5 @@
     ]
   },
   "packageManager": "bun@1.5.0",
-  "patchedDependencies": {
-    "@push-based/vite-plugin-ngp@0.4.7": "patches/@push-based%2Fvite-plugin-ngp@0.4.7.patch"
-  },
   "trustedDependencies": []
 }

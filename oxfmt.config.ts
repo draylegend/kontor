@@ -8,6 +8,7 @@ export default {
   htmlWhitespaceSensitivity: 'ignore',
   objectWrap: 'collapse',
   sortImports: true,
+  sortTailwindcss: { stylesheet: './apps/web/src/styles.css' },
   jsdoc: {
     bracketSpacing: true,
     preferCodeFences: true,

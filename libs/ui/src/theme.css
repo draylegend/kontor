@@ -1,0 +1,42 @@
+/* Tailwind scans the app on its own, but not this library. */
+@source '.';
+
+/*
+ * Colours under the names of shadcn/ui, whose style Rhea the components follow. light-dark()
+ * follows the theme of the OS. In the dark theme only text is light, never an area.
+ */
+@theme {
+  /* Drops Tailwind's palette: greys only, colour means an error. */
+  --color-*: initial;
+
+  --color-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --color-foreground: light-dark(oklch(0.145 0 0), oklch(0.985 0 0));
+  --color-card: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+  --color-muted: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --color-muted-foreground: light-dark(oklch(0.556 0 0), oklch(0.708 0 0));
+  --color-primary: light-dark(oklch(0.205 0 0), oklch(0.371 0 0));
+  --color-primary-foreground: oklch(0.985 0 0);
+  --color-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --color-ring: light-dark(oklch(0.708 0 0), oklch(0.556 0 0));
+  --color-destructive: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
+}
+
+@layer base {
+  :root {
+    @apply scheme-light-dark;
+  }
+
+  /* Tailwind's default is the text colour, which is almost white in the dark theme. */
+  * {
+    @apply border-border;
+  }
+
+  :focus-visible {
+    @apply ring-3 ring-ring/30 outline-hidden;
+  }
+
+  /* The browser's own selection is blue. */
+  body {
+    @apply bg-background text-sm text-foreground selection:bg-foreground/20;
+  }
+}

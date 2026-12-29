@@ -1,33 +1,57 @@
-import { Component } from '@angular/core';
-import type { Account } from '@kontor/rpc';
+import { Component, type ElementRef, viewChild } from '@angular/core';
+import { Alert, Button, Card, Input, Label } from '@kontor/ui';
 
-import rpc, { mailError, mails } from '../rpc';
+import rpc, { keychainError, mailError, mails } from '../rpc';
+
+type Field = ElementRef<{ readonly value: string }>;
 
 @Component({
-  selector: 'k-login',
+  selector: 'form[feature=login]',
+  imports: [Alert, Button, Input, Label],
+  hostDirectives: [Card],
+  host: {
+    class: 'm-auto grid w-full max-w-sm grid-cols-1 gap-6',
+    '(submit)': '$event.preventDefault(); connect()',
+  },
   template: `
-    <form
-      style="display:grid;gap:.5rem"
-      (submit)="$event.preventDefault(); connect({ user: user.value, pass: pass.value })"
-    >
-      <label>
-        Email
-        <input #user type="email" autocomplete="username" required />
-      </label>
-      <label>
-        App password
-        <input #pass type="password" required />
-      </label>
-      <button>Connect</button>
-    </form>
+    <header class="grid gap-1.5">
+      <h1 class="text-base font-medium">Connect your mailbox</h1>
+      <p class="text-muted-foreground">Sign in to Gmail with an app password</p>
+    </header>
+    <label rLabel>
+      Email
+      <input
+        rInput
+        #user
+        type="email"
+        autocomplete="username"
+        placeholder="m@example.com"
+        required
+      />
+    </label>
+    <label rLabel>
+      App password
+      <input rInput #pass type="password" required />
+    </label>
+    <output rAlert>{{ mailError() }}</output>
+    <output rAlert>{{ keychainError() }}</output>
+    <button rButton>Connect</button>
   `,
 })
 export default class Login {
-  protected async connect(account: Account) {
+  protected readonly mailError = mailError;
+  protected readonly keychainError = keychainError;
+
+  private readonly user = viewChild.required<Field>('user');
+  private readonly pass = viewChild.required<Field>('pass');
+
+  protected async connect() {
     // The list belongs to the mailbox being replaced.
     mails.set([]);
     mailError.set('');
-    await rpc.request.connect(account).catch((error: unknown) => {
+    const user = this.user().nativeElement.value;
+    const pass = this.pass().nativeElement.value;
+    await rpc.request.connect({ user, pass }).catch((error: unknown) => {
       mailError.set(String(error));
     });
   }

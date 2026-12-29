@@ -9,6 +9,7 @@ Principles: real-time · human-in-the-loop · open source · local-first.
 
 - Desktop app on Bun and Electrobun (`apps/desktop`); its window opens the UI, an Angular web app
   (`apps/web`).
+- UI components live in `libs/ui` and import nothing from the rest of the repo.
 - Data moves only in real time: mail arrives by push, the UI updates on events, no polling.
   After a reconnect, one sync fetches what changed since the last known state.
 - AI is local, off by default and enabled by the user.

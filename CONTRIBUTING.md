@@ -19,7 +19,7 @@ run ([`bunfig.toml`](bunfig.toml) says why).
 
 ```bash
 bun run check    # every check, as listed in package.json
-bun run format   # fixes formatting
+bun run fix      # fixes lint errors and formatting where a tool can
 ```
 
 The scripts are in [`package.json`](package.json). The hooks scan staged changes for secrets, run

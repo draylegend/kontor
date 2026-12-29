@@ -14,7 +14,7 @@ Top-level folders only.
 | `scripts/`            | Checks no tool covers, run by the hooks. |
 | `.github/`            | CI and Dependabot.                       |
 | `.claude/`, `.codex/` | What AI agents may do without asking.    |
-| `.openidea/`          | Shared IDE settings: format on save.     |
+| `.openidea/`          | Shared IDE settings: fixes on save.      |
 | Root files            | Tool configs and the docs linked above.  |
 
 # Other docs

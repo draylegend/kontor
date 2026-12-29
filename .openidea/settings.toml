@@ -2,5 +2,9 @@
 prefer = true
 runOnSave = true
 
+# Fixes from oxlint; oxfmt runs after them.
+[actionsOnSave]
+cleanup = true
+
 [spelling]
 projectWords = ["bunfig"]

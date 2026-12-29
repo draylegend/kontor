@@ -1,23 +1,27 @@
 import { Component } from '@angular/core';
+import { Alert, Card, ListItem } from '@kontor/ui';
 
 import Login from './auth/login';
 import rpc, { keychainError, mailError, mails, signedIn } from './rpc';
 
 @Component({
   selector: 'k-app',
-  imports: [Login],
+  imports: [Alert, Card, ListItem, Login],
   template: `
-    <h1>Kontor</h1>
-    @if (!signedIn()) {
-      <k-login />
+    @if (signedIn()) {
+      <main class="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-3">
+        <h1 class="text-base font-medium">Kontor</h1>
+        <output rAlert>{{ mailError() }}</output>
+        <output rAlert>{{ keychainError() }}</output>
+        <ul rCard class="divide-y">
+          @for (mail of mails(); track mail.uid) {
+            <li rListItem [heading]="mail.from" [text]="mail.subject" [details]="mail.date"></li>
+          }
+        </ul>
+      </main>
+    } @else {
+      <form feature="login"></form>
     }
-    <output role="alert">{{ mailError() }}</output>
-    <output role="alert">{{ keychainError() }}</output>
-    <ul>
-      @for (mail of mails(); track mail.uid) {
-        <li>{{ mail.from }} · {{ mail.subject }} · {{ mail.date }}</li>
-      }
-    </ul>
   `,
 })
 export default class App {

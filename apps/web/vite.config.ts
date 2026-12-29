@@ -1,11 +1,12 @@
 import { ngp } from '@push-based/vite-plugin-ngp';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
   root: import.meta.dirname,
   // Relative URLs: Electrobun serves the build from views://app/.
   base: './',
-  plugins: [ngp()],
+  plugins: [tailwindcss(), ngp()],
   // Electrobun 2 keeps its SDK in .hutch/devkit (fetched by `bun run dev`); the npm package only throws.
   resolve: {
     alias: { 'electrobun/view': `${import.meta.dirname}/../../.hutch/devkit/api/browser/index.ts` },

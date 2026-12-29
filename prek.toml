@@ -26,10 +26,11 @@ language = "system"
 stages = ["pre-commit"]
 
 [[repos.hooks]]
-# prek has stashed the unstaged changes, so `git add --update` stages only what the formatter changed.
-id = "format"
-name = "format staged files"
-entry = "bun run format-staged"
+# prek has stashed the unstaged changes, so `git add --update` stages only what the fixes changed.
+# `fix` lints twice: oxlint applies one fix per string at a time. `check` reports what is left.
+id = "fix"
+name = "fix staged files"
+entry = "bun run fix-staged"
 language = "system"
 stages = ["pre-commit"]
 pass_filenames = false

@@ -14,6 +14,8 @@ export const login = async (account: Account) => {
     secure: true,
     auth: account,
     logger: false,
+    // imapflow tells the server the OS and its version by default; without `os` it sends neither.
+    clientInfo: { os: false },
     // IDLE right after each command, so new mail shows at once; imapflow waits 15 s by default.
     autoIdleDelay: 0,
   });

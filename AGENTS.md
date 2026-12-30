@@ -1,6 +1,7 @@
 ## Process
 
 - Work starts from an issue, never from a chat request alone. Issue titles are short and lowercase, without a type prefix: `add csv export`, not `feat: Add CSV export`. The scope goes in the issue body.
+- Propose an issue as one prefilled link with title, body, type, label and milestone: `https://github.com/<owner>/<repo>/issues/new?title=…&body=…&type=…&labels=…&milestone=…`. Type and label follow [`CONTRIBUTING.md`](CONTRIBUTING.md#repository-settings).
 - One issue = one branch = one purpose. The maintainer creates the branch on the issue page ("Create a branch"); fetch and switch to it, never name one by hand.
 - One step = one commit. Before the first edit of a step, run `git status`: if the previous step is not committed, change nothing and say so. Start the next step only when the maintainer explicitly asks for it; a question or a bug report is not a request: answer it and stop.
 - Agents hold no GitHub credentials: no `gh` login; the maintainer approves each SSH push and signature. Merges and repository settings happen only in the browser.

@@ -19,6 +19,7 @@ export interface AppRpc {
       connect: { params: Account; response: void };
       resume: { params: void; response: void };
     };
+    messages: { minimize: void; toggleMaximize: void; close: void };
   }>;
   webview: RPCSchema<{
     messages: {
@@ -26,6 +27,7 @@ export interface AppRpc {
       mailError: string;
       keychainError: string;
       signedIn: boolean;
+      maximized: boolean;
     };
   }>;
 }

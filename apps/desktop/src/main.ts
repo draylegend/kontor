@@ -11,5 +11,12 @@ const url =
     : 'views://app/index.html';
 
 // The title bar is part of apps/web; hiddenInset keeps the edges that resize the window.
-const window = new BrowserWindow({ title: 'Kontor', titleBarStyle: 'hiddenInset', url, rpc });
+const window = new BrowserWindow({
+  title: 'Kontor',
+  titleBarStyle: 'hiddenInset',
+  // Otherwise Windows shows white where the page is not drawn yet: blackboardsh/electrobun#484.
+  transparent: process.platform === 'win32',
+  url,
+  rpc,
+});
 controlWindow(window, rpc);

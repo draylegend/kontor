@@ -2,6 +2,7 @@ import { BrowserWindow } from 'electrobun/main/browser-window';
 import { Updater } from 'electrobun/main/updater';
 
 import { rpc } from './rpc';
+import { controlWindow } from './window/control-window';
 
 // The dev build loads the Vite dev server for live reload; every other build loads the bundled view.
 const url =
@@ -9,5 +10,6 @@ const url =
     ? 'http://localhost:5173'
     : 'views://app/index.html';
 
-// oxlint-disable-next-line no-new -- the window lives as long as the app; nothing holds the reference
-new BrowserWindow({ title: 'Kontor', url, rpc });
+// The title bar is part of apps/web; hiddenInset keeps the edges that resize the window.
+const window = new BrowserWindow({ title: 'Kontor', titleBarStyle: 'hiddenInset', url, rpc });
+controlWindow(window, rpc);

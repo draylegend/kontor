@@ -14,6 +14,9 @@ export const keychainError = signal('');
 /** False when the user has to sign in; true at first, so the form does not flash on start. */
 export const signedIn = signal(true);
 
+/** Whether the window is maximized. */
+export const maximized = signal(false);
+
 const rpc = Electroview.defineRPC<AppRpc>({
   handlers: {
     messages: {
@@ -28,6 +31,9 @@ const rpc = Electroview.defineRPC<AppRpc>({
       },
       signedIn: accepted => {
         signedIn.set(accepted);
+      },
+      maximized: value => {
+        maximized.set(value);
       },
     },
   },

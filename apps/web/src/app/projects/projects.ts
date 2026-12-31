@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 
 @Component({
   selector: 'main[feature=projects]',
-  host: { class: 'm-auto' },
+  host: { class: 'grid place-content-center' },
   template: `
     <h1>Projects</h1>
   `,

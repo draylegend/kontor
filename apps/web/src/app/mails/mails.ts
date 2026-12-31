@@ -6,7 +6,7 @@ import { keychainError, mailError, mails } from '../rpc';
 @Component({
   selector: 'main[feature=mail]',
   imports: [Alert, Card, ListItem],
-  host: { class: 'mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-3' },
+  host: { class: 'grid grid-cols-1 content-start gap-3 overflow-y-auto p-4' },
   template: `
     <h1 class="sr-only">Mail</h1>
     <output rAlert>{{ mailError() }}</output>

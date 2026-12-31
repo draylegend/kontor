@@ -9,6 +9,7 @@
         "@angular/compiler": "22.4.0-next.2",
         "@angular/core": "22.4.0-next.2",
         "@angular/platform-browser": "22.4.0-next.2",
+        "@angular/router": "22.4.0-next.2",
         "imapflow": "2.15.3",
         "rxjs": "7.8.2",
       },
@@ -51,6 +52,8 @@
     "@angular/core": ["@angular/core@22.4.0-next.2", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/compiler": "22.4.0-next.2", "rxjs": "^6.5.3 || ^7.4.0", "zone.js": "~0.15.0 || ~0.16.0" }, "optionalPeers": ["@angular/compiler", "zone.js"] }, "sha512-/TAmTE21hk5IoLOL6Mn1eP1Spa9gaxC8Pv+mu+C8ZcM1YqtNFHD4zntKugn33aJSlBQTgTOiKIrJlIplkUSBmg=="],
 
     "@angular/platform-browser": ["@angular/platform-browser@22.4.0-next.2", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/animations": "22.4.0-next.2", "@angular/common": "22.4.0-next.2", "@angular/core": "22.4.0-next.2" }, "optionalPeers": ["@angular/animations"] }, "sha512-dyrsr8LJj+NzKMxmKBkdw3AJkgzGgp/DGhEqmWJONcZpTpt/ITpscjE62bBQYhsiKZ0L1t6BjAvJNUZPIiGH7g=="],
+
+    "@angular/router": ["@angular/router@22.4.0-next.2", "", { "dependencies": { "tslib": "^2.3.0" }, "peerDependencies": { "@angular/common": "22.4.0-next.2", "@angular/core": "22.4.0-next.2", "@angular/platform-browser": "22.4.0-next.2", "rxjs": "^6.5.3 || ^7.4.0" } }, "sha512-M0sBPCpm8BIJT5eouhVEfrchu81wZtNIx150+2dceErD9ej7A14L59KqJ7CPuItO9ANiOWYNygtpSEk46vfW2Q=="],
 
     "@babel/code-frame": ["@babel/code-frame@8.1.5", "", { "dependencies": { "@babel/helper-validator-identifier": "^8.1.5", "js-tokens": "^10.0.0" } }, "sha512-17l1zOyhEd2QopJWkvr3vhg0r5ocqchm3vGfSYx2ehswZe3TWPwggvv/5YymwNWi5ZXwq/9R/PisbCtQDY9v+A=="],
 

@@ -8,7 +8,7 @@ import { NavItem } from '@kontor/ui';
   imports: [NavItem, RouterLink, RouterLinkActive],
   host: {
     class:
-      'flex gap-0.5 border-t bg-sidebar p-2 select-none max-md:order-last md:w-64 md:flex-col md:border-t-0 md:border-r',
+      'flex gap-0.5 border-t bg-sidebar p-2 select-none max-md:order-last md:w-44 md:flex-col md:border-t-0 md:border-r',
   },
   template: `
     <a

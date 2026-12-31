@@ -34,7 +34,7 @@
     "fix": "bun run lint --fix || bun run lint --fix; bun run format",
     "fix-staged": "bun run fix && git add --update",
     "types": "bun scripts/electrobun-types.ts",
-    "typecheck": "bun check --no-script",
+    "typecheck": "bun check --no-script *.ts scripts apps/*/*.ts apps/* libs/*",
     "secrets": "betterleaks git --no-banner --log-level warn --redact .",
     "secrets-files": "betterleaks fs --no-banner --log-level warn --redact",
     "commit-msg": "commitlint",

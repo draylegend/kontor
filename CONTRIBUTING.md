@@ -26,6 +26,9 @@ The scripts are in [`package.json`](package.json). The hooks scan staged changes
 `check` and check the commit message. [CI](.github/workflows/ci.yml) runs on every push and pull
 request; its steps are listed there.
 
+`typecheck` lists the folders, so each one is checked with its nearest `tsconfig.json`; add a new
+top-level folder with code to that list.
+
 The checks are files in this repo, so a pull request can weaken them, e.g. add
 `preload` to `bunfig.toml`, a package to `trustedDependencies`, change a pinned digest or drop a
 step from CI. Read such changes before merging. Secret patterns are not kept here: betterleaks and

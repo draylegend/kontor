@@ -1,13 +1,16 @@
 import { Component, input } from '@angular/core';
 
-/** One line; wraps when the list is too narrow. */
+/** One line; in a narrow window the text goes below the heading. */
 @Component({
   selector: 'li[rListItem]',
-  host: { class: 'flex flex-wrap gap-x-3 py-1.5 first:pt-0 last:pb-0' },
+  host: {
+    class:
+      'grid grid-cols-[1fr_auto] gap-x-3 rounded-xl px-3 py-1.5 hover:bg-muted md:grid-cols-[12rem_1fr_auto]',
+  },
   template: `
-    <strong class="basis-48 truncate font-medium">{{ heading() }}</strong>
-    <span class="grow basis-64 truncate">{{ text() }}</span>
-    <small class="text-xs/5 text-muted-foreground">{{ details() }}</small>
+    <strong class="truncate font-medium">{{ heading() }}</strong>
+    <small class="text-xs/5 text-muted-foreground md:order-last">{{ details() }}</small>
+    <span class="col-span-full truncate md:col-span-1">{{ text() }}</span>
   `,
 })
 export class ListItem {

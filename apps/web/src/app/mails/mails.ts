@@ -7,7 +7,7 @@ import { shortDate } from './short-date';
 @Component({
   selector: 'main[feature=mail]',
   imports: [Alert, ListItem],
-  host: { class: 'grid grid-cols-1 content-start gap-3 overflow-y-auto p-2' },
+  host: { class: 'grid grid-cols-1 content-start gap-3 overflow-y-scroll py-2 pl-2' },
   template: `
     <h1 class="sr-only">Mail</h1>
     <output rAlert>{{ mailError() }}</output>

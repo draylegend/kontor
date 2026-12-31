@@ -44,10 +44,11 @@
 
   /* Not the standard scrollbar-width: Windows keeps the arrows with it. */
   ::-webkit-scrollbar {
-    @apply size-2.5;
+    @apply size-2;
   }
 
-  ::-webkit-scrollbar-thumb {
-    @apply rounded-full border border-l-2 border-transparent bg-border bg-clip-padding;
+  /* Only while the pointer is over what scrolls. */
+  :hover::-webkit-scrollbar-thumb {
+    @apply rounded-full border-2 border-transparent bg-border bg-clip-padding;
   }
 }

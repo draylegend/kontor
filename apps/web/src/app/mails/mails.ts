@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { Alert, ListItem } from '@kontor/ui';
 
 import { keychainError, mailError, mails } from '../rpc';
+import { shortDate } from './short-date';
 
 @Component({
   selector: 'main[feature=mail]',
@@ -13,13 +14,21 @@ import { keychainError, mailError, mails } from '../rpc';
     <output rAlert>{{ keychainError() }}</output>
     <ul>
       @for (mail of mails(); track mail.uid) {
-        <li rListItem [heading]="mail.from" [text]="mail.subject" [details]="mail.date"></li>
+        <li
+          rListItem
+          [heading]="mail.from"
+          [text]="mail.subject"
+          [details]="shortDate(mail.date)"
+        ></li>
       }
     </ul>
   `,
 })
 export default class Mail {
   protected readonly mails = mails;
+  // shortcut: after midnight yesterday still shows times until the list changes; add a timer when
+  // mail comes too rarely for that.
+  protected readonly shortDate = shortDate;
   protected readonly mailError = mailError;
   protected readonly keychainError = keychainError;
 }

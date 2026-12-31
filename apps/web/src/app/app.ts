@@ -1,24 +1,26 @@
-import { Component, signal } from '@angular/core';
-import { Alert, Card, ListItem, NavItem } from '@kontor/ui';
+import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { NavItem } from '@kontor/ui';
 
 import Login from './auth/login';
-import rpc, { keychainError, mailError, mails, signedIn } from './rpc';
+import rpc, { mailError, signedIn } from './rpc';
 import { TitleBar } from './window/title-bar';
 
 @Component({
   selector: 'k-app',
-  imports: [Alert, Card, ListItem, Login, NavItem, TitleBar],
+  imports: [Login, NavItem, RouterLink, RouterLinkActive, RouterOutlet, TitleBar],
   template: `
     <header kTitleBar class="col-span-full"></header>
     @if (signedIn()) {
       <nav
         class="flex gap-0.5 border-t bg-sidebar p-2 select-none max-md:order-last md:w-64 md:flex-col md:border-t-0 md:border-r"
       >
-        <button
+        <a
           rNavItem
+          routerLink="/mail"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
           class="flex-1 justify-center md:flex-none md:justify-start"
-          [attr.aria-current]="page() === 'mail' ? 'page' : null"
-          (click)="page.set('mail')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -26,12 +28,13 @@ import { TitleBar } from './window/title-bar';
             />
           </svg>
           Mail
-        </button>
-        <button
+        </a>
+        <a
           rNavItem
+          routerLink="/projects"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
           class="flex-1 justify-center md:flex-none md:justify-start"
-          [attr.aria-current]="page() === 'projects' ? 'page' : null"
-          (click)="page.set('projects')"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -39,34 +42,19 @@ import { TitleBar } from './window/title-bar';
             />
           </svg>
           Projects
-        </button>
+        </a>
       </nav>
     }
     <div class="grid grid-cols-1 overflow-y-auto p-4 md:col-start-2">
-      @if (!signedIn()) {
-        <form feature="login"></form>
-      } @else if (page() === 'mail') {
-        <main class="mx-auto grid w-full max-w-5xl grid-cols-1 content-start gap-3">
-          <h1 class="sr-only">Kontor</h1>
-          <output rAlert>{{ mailError() }}</output>
-          <output rAlert>{{ keychainError() }}</output>
-          <ul rCard class="divide-y">
-            @for (mail of mails(); track mail.uid) {
-              <li rListItem [heading]="mail.from" [text]="mail.subject" [details]="mail.date"></li>
-            }
-          </ul>
-        </main>
+      @if (signedIn()) {
+        <router-outlet class="hidden" />
       } @else {
-        <main class="m-auto"><h1>Projects</h1></main>
+        <form feature="login"></form>
       }
     </div>
   `,
 })
 export default class App {
-  protected readonly page = signal<'mail' | 'projects'>('mail');
-  protected readonly mails = mails;
-  protected readonly mailError = mailError;
-  protected readonly keychainError = keychainError;
   protected readonly signedIn = signedIn;
 
   constructor() {

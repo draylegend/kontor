@@ -19,6 +19,7 @@ import { shortDate } from './short-date';
           [heading]="mail.from"
           [text]="mail.subject"
           [details]="shortDate(mail.date)"
+          [unread]="mail.unread"
         ></li>
       }
     </ul>

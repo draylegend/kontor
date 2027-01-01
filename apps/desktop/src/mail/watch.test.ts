@@ -47,6 +47,15 @@ test('yields the inbox, then each new mail once; logs out on abort', async () =>
   expect(client.usable).toBe(false);
 });
 
+test('tells read mails from unread ones', async () => {
+  server.control.addMessage('INBOX', { raw: '\r\n', flags: ['\\Seen'] });
+  deliver('new');
+  const mails = watch(client, new AbortController().signal);
+
+  expect((await mails.next()).value?.map(mail => mail.unread)).toEqual([false, true]);
+  await mails.return();
+});
+
 test('after a reconnect yields only what arrived since', async () => {
   deliver('seen');
   deliver('missed');

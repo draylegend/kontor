@@ -30,10 +30,14 @@ export async function* watch(connection: ImapFlow, signal: AbortSignal, lastKnow
   /** Fetches the messages from `range` not yielded yet, e.g. `117:*` is 117 up to the newest. */
   const fetch = async (range: string, options?: FetchOptions) => {
     const mails: Mail[] = [];
-    for await (const msg of client.fetch(range, { uid: true, envelope: true }, options)) {
+    for await (const msg of client.fetch(
+      range,
+      { uid: true, envelope: true, flags: true },
+      options,
+    )) {
       // `n:*` also returns the last message when it is below n.
       if (msg.uid <= lastKnownUid) continue;
-      mails.push(toMail(msg.uid, msg.envelope));
+      mails.push(toMail(msg.uid, msg.envelope, msg.flags));
       lastKnownUid = msg.uid;
     }
     return mails;

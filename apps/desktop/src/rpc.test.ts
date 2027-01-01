@@ -76,9 +76,10 @@ await mock.module('./auth/login', () => ({
   isRefused: (error => String(error) === 'Error: refused') satisfies typeof isRefused,
 }));
 await mock.module('./mail/watch', () => ({
-  // Yields one message, the next after the last known; ends only by rejecting, like the real one.
-  async *watch(...[client, signal, lastKnownUid = 0]: Parameters<typeof watch>) {
-    yield [{ uid: lastKnownUid + 1, from: client.host, subject: '', date: '', unread: false }];
+  // Yields one message, the next after the one before the reconnect; ends only by rejecting, like the real one.
+  async *watch(...[client, signal, progress = {}]: Parameters<typeof watch>) {
+    progress.oldest = (progress.oldest ?? 0) + 1;
+    yield [{ uid: progress.oldest, from: client.host, subject: '', date: '', unread: false }];
     if (client.host === 'drops') throw new Error('connection dropped');
     await once(signal, 'abort');
     signal.throwIfAborted();

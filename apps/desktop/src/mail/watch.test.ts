@@ -3,25 +3,32 @@ import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
 import { ImapFlow } from 'imapflow';
 import imapkit from 'imapkit';
 
-import { watch } from './watch';
+import { type Progress, watch } from './watch';
 
 let server: ReturnType<typeof imapkit>;
+let port: number;
 let client: ImapFlow;
 
-beforeEach(async () => {
-  // An IMAP server in memory, with the extensions of Gmail that watch uses; its only account is
-  // testuser/testpass.
-  server = imapkit({ plugins: ['IDLE', 'ENABLE', 'CONDSTORE'] });
-  client = new ImapFlow({
+const connect = async () => {
+  const connection = new ImapFlow({
     host: '127.0.0.1',
-    port: await server.start(0),
+    port,
     secure: false,
     auth: { user: 'testuser', pass: 'testpass' },
     logger: false,
     // As in login.ts: IDLE right after each command.
     autoIdleDelay: 0,
   });
-  await client.connect();
+  await connection.connect();
+  return connection;
+};
+
+beforeEach(async () => {
+  // An IMAP server in memory, with the extensions of Gmail that watch uses; its only account is
+  // testuser/testpass.
+  server = imapkit({ plugins: ['IDLE', 'ENABLE', 'CONDSTORE'] });
+  port = await server.start(0);
+  client = await connect();
 });
 
 afterEach(async () => {
@@ -115,18 +122,42 @@ test('leaves no listener on the signal after a drop', async () => {
   expect(removed.mock.calls).toEqual(added.mock.calls);
 });
 
-test('after a reconnect yields only what arrived since', async () => {
-  deliver('seen');
-  deliver('missed');
-  const mails = watch(client, new AbortController().signal, 1);
+test('after a reconnect yields what changed meanwhile', async () => {
+  const { uid } = deliver('read meanwhile');
+  deliver('unchanged');
+  const { signal } = new AbortController();
+  const progress: Progress = {};
+  const before = watch(client, signal, progress);
+  await before.next();
+  await before.return();
+  server.control.setFlags('INBOX', [uid], ['\\Seen'], 'add');
+  deliver('new');
 
-  expect((await mails.next()).value?.map(mail => mail.subject)).toEqual(['missed']);
+  // Drops before the changes arrive, so the connection after it has to get them.
+  const dropped = await connect();
+  spyOn(dropped, 'fetch').mockImplementationOnce(() => {
+    throw new Error('connection dropped');
+  });
+  expect(await watch(dropped, signal, progress).next().catch(String)).toBe(
+    'Error: connection dropped',
+  );
+
+  const mails = watch(await connect(), signal, progress);
+  expect((await mails.next()).value?.map(mail => [mail.subject, mail.unread])).toEqual([
+    ['read meanwhile', false],
+    ['new', true],
+  ]);
   await mails.return();
 });
 
-test('yields an empty batch when nothing arrived since, so the caller knows it is connected', async () => {
+test('yields an empty batch when nothing changed since, so the caller knows it is connected', async () => {
   deliver('seen');
-  const mails = watch(client, new AbortController().signal, 1);
+  const { signal } = new AbortController();
+  const progress: Progress = {};
+  const before = watch(client, signal, progress);
+  await before.next();
+  await before.return();
+  const mails = watch(await connect(), signal, progress);
 
   expect((await mails.next()).value).toEqual([]);
   await mails.return();

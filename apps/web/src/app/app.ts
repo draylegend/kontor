@@ -13,7 +13,7 @@ import { TitleBar } from './window/title-bar';
     <header kTitleBar class="col-span-full"></header>
     @if (signedIn()) {
       <nav kNav></nav>
-      <router-outlet class="hidden" />
+      <router-outlet />
     } @else {
       <main feature="login" class="col-span-full"></main>
     }

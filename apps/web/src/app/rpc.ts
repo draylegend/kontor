@@ -2,8 +2,8 @@ import { signal } from '@angular/core';
 import type { AppRpc, Mail } from '@kontor/rpc';
 import { Electroview } from 'electrobun/view';
 
-/** INBOX as apps/desktop pushed it, newest first. */
-export const mails = signal<readonly Mail[]>([]);
+/** INBOX as apps/desktop pushed it: each mail by its UID, newest first. */
+export const mails = signal<ReadonlyMap<number, Mail>>(new Map());
 
 /** Why INBOX stopped updating, empty while it updates. */
 export const mailError = signal('');
@@ -21,11 +21,14 @@ const rpc = Electroview.defineRPC<AppRpc>({
   handlers: {
     messages: {
       mails: changed => {
-        // By UID: a mail already in the list is replaced, a new one added.
-        mails.update(all =>
-          [
-            ...new Map([...all, ...changed].map(mail => [mail.uid, mail] as const)).values(),
-          ].toSorted((a, b) => b.uid - a.uid),
+        // A mail already in the list is replaced, a new one added.
+        mails.update(
+          all =>
+            new Map(
+              [...all, ...changed.map(mail => [mail.uid, mail] as const)].toSorted(
+                ([a], [b]) => b - a,
+              ),
+            ),
         );
       },
       mailError: error => {

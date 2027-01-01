@@ -13,9 +13,8 @@ import { NavItem } from '@kontor/ui';
   template: `
     <a
       rNavItem
-      routerLink="/"
+      routerLink="/mail"
       routerLinkActive
-      [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page"
       class="flex-1 justify-center md:flex-none md:justify-start"
     >

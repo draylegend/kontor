@@ -49,7 +49,7 @@ export default class Login {
 
   protected async connect() {
     // The list belongs to the mailbox being replaced.
-    mails.set([]);
+    mails.set(new Map());
     mailError.set('');
     const user = this.user().nativeElement.value;
     const pass = this.pass().nativeElement.value;

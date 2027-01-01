@@ -20,8 +20,13 @@ export const maximized = signal(false);
 const rpc = Electroview.defineRPC<AppRpc>({
   handlers: {
     messages: {
-      mails: added => {
-        mails.update(all => [...added.toReversed(), ...all]);
+      mails: changed => {
+        // By UID: a mail already in the list is replaced, a new one added.
+        mails.update(all =>
+          [
+            ...new Map([...all, ...changed].map(mail => [mail.uid, mail] as const)).values(),
+          ].toSorted((a, b) => b.uid - a.uid),
+        );
       },
       mailError: error => {
         mailError.set(error);

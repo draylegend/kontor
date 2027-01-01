@@ -3,11 +3,11 @@ import type { Account } from '@kontor/rpc';
 import { saveAccount } from '../auth/keychain';
 import { isRefused, login } from '../auth/login';
 import type { rpc } from '../rpc';
-import { watch } from './watch';
+import { type Progress, watch } from './watch';
 
 /**
- * Sends the inbox to the window, then each new mail; after a drop signs in again and goes on.
- * Stores the account once the server has accepted it, unless it is `stored` already.
+ * Sends the inbox to the window, then each new or changed mail; after a drop signs in again and
+ * goes on. Stores the account once the server has accepted it, unless it is `stored` already.
  */
 export const streamMails = async (
   account: Account,
@@ -15,15 +15,14 @@ export const streamMails = async (
   signal: AbortSignal,
   stored = false,
 ) => {
-  // UID of the newest message sent so far.
-  let lastKnownUid = 0;
+  const progress: Progress = {};
   let failures = 0;
   let hasConnected = false;
   while (!signal.aborted) {
     const started = Date.now();
     try {
       // oxlint-disable-next-line no-await-in-loop -- one connection at a time
-      for await (const mails of watch(await login(account), signal, lastKnownUid)) {
+      for await (const mails of watch(await login(account), signal, progress)) {
         // A newer connect replaced this mailbox while its login or fetch was running.
         if (signal.aborted) return;
         if (!hasConnected) send.signedIn(true);
@@ -34,7 +33,6 @@ export const streamMails = async (
         // Connected: clears the error of the last drop.
         send.mailError('');
         send.mails(mails);
-        lastKnownUid = mails.at(-1)?.uid ?? lastKnownUid;
       }
     } catch (error) {
       // Stopped by a newer connect, not a failure.

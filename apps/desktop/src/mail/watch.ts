@@ -1,58 +1,71 @@
-import { on } from 'node:events';
-
 import type { Mail } from '@kontor/rpc';
 import type { FetchOptions, ImapFlow } from 'imapflow';
 
 import { toMail } from './to-mail';
+import { watchChanges } from './watch-changes';
 
 // shortcut: only the newest 50 messages on connect; add paging when the UI scrolls back further.
 const recent = 50;
 
+/** How far INBOX is loaded. `watch` keeps it up to date; pass the same one after a reconnect. */
+export interface Progress {
+  /** UID of the oldest message loaded. */
+  oldest?: number;
+  /** The state of INBOX (RFC 7162) up to which every change is loaded. */
+  changedSince?: bigint | undefined;
+}
+
 /**
- * Yields INBOX in batches: first the newest messages, then new ones as they arrive. The first batch
- * may be empty.
+ * Yields INBOX in batches: first the newest messages, or after a reconnect what changed meanwhile,
+ * then new and changed ones, e.g. read elsewhere. The first batch may be empty, and a message may
+ * come again unchanged.
  *
  * Never finishes by itself: throws when the connection drops or `signal` aborts, and logs out.
- *
- * After a reconnect pass `lastKnownUid`, the last message you already have, to get only newer ones.
  */
-export async function* watch(connection: ImapFlow, signal: AbortSignal, lastKnownUid = 0) {
+export async function* watch(connection: ImapFlow, signal: AbortSignal, progress: Progress = {}) {
   // Logs out however this ends, without hiding the error that ended it.
   await using client = connection;
-  // `on` below stops listening on abort, but the logout after it can still fail; unheard, that
-  // error would crash the app.
-  client.on('error', () => {});
-  // Subscribed first, so mail that arrives while INBOX loads is not missed.
-  // Also rejects when the connection drops.
-  const pushes = on(client, 'exists', { signal, close: ['close'] });
+  // Subscribed first, so what changes while INBOX loads is not missed.
+  const { changes, wake } = watchChanges(client, signal);
   const inbox = await client.mailboxOpen('INBOX', { readOnly: true });
+  // The state on opening, not a later one: servers may report changes out of order (RFC 7162), so a
+  // later state could hide a mail not reported yet.
+  const { highestModseq } = inbox;
 
-  /** Fetches the messages from `range` not yielded yet, e.g. `117:*` is 117 up to the newest. */
+  /** Fetches the messages from `range`, e.g. `117:*` is 117 up to the newest. */
   const fetch = async (range: string, options?: FetchOptions) => {
+    const { oldest = 1 } = progress;
     const mails: Mail[] = [];
-    for await (const msg of client.fetch(range, { uid: true, envelope: true }, options)) {
+    for await (const msg of client.fetch(
+      range,
+      { uid: true, envelope: true, flags: true },
+      options,
+    )) {
+      // Not an answer but a change the server reported meanwhile: has flags only.
+      if (!msg.envelope) wake();
       // `n:*` also returns the last message when it is below n.
-      if (msg.uid <= lastKnownUid) continue;
-      mails.push(toMail(msg.uid, msg.envelope));
-      lastKnownUid = msg.uid;
+      else if (msg.uid >= oldest) mails.push(toMail(msg.uid, msg.envelope, msg.flags));
     }
     return mails;
   };
 
+  // By UID: removing a message shifts the indexes after it, UIDs never change.
+  // shortcut: trusts UIDs across reconnects; start over when the server changes UIDVALIDITY.
+  const fetchChanged = () =>
+    fetch(`${progress.oldest}:*`, { uid: true, changedSince: progress.changedSince });
+
+  // At first the newest 50, by index (1 is the oldest message).
+  const mails = await (progress.oldest === undefined
+    ? fetch(`${Math.max(1, inbox.exists - recent + 1)}:*`)
+    : fetchChanged());
+  progress.oldest ??= mails[0]?.uid ?? 1;
+  // Only now: after a drop before this line the next connection has to ask for the same changes.
+  progress.changedSince = highestModseq;
   // Even when empty: the first batch tells the caller that the mailbox is connected.
-  if (lastKnownUid > 0) {
-    // shortcut: trusts UIDs across reconnects; start over when the server changes UIDVALIDITY.
-    yield fetch(`${lastKnownUid + 1}:*`, { uid: true });
-  } else {
-    // The newest 50, by index (1 is the oldest message).
-    yield fetch(`${Math.max(1, inbox.exists - recent + 1)}:*`);
+  yield mails;
+  // imapflow idles between commands; the server then reports new mail and changed flags.
+  for await (const _ of changes) {
+    const changed = await fetchChanged();
+    if (changed.length > 0) yield changed;
   }
-  // imapflow idles between commands and emits `exists` when the server reports new mail.
-  for await (const _ of pushes) {
-    // By UID: removing a message shifts the indexes after it, UIDs never change.
-    const mails = await fetch(`${lastKnownUid + 1}:*`, { uid: true });
-    if (mails.length > 0) yield mails;
-  }
-  // imapflow emits `close` without `error` when the server hangs up.
-  throw new Error('The server closed the connection');
 }

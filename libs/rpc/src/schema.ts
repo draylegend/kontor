@@ -10,6 +10,7 @@ export interface Mail {
   readonly from: string;
   readonly subject: string;
   readonly date: string;
+  readonly unread: boolean;
 }
 
 /** What apps/web may ask apps/desktop, and what apps/desktop may push to apps/web. */

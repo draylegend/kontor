@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from 'bun:test';
+import { afterEach, beforeEach, expect, spyOn, test } from 'bun:test';
 
 import { ImapFlow } from 'imapflow';
 import imapkit from 'imapkit';
@@ -9,8 +9,9 @@ let server: ReturnType<typeof imapkit>;
 let client: ImapFlow;
 
 beforeEach(async () => {
-  // An IMAP server in memory; its only account is testuser/testpass.
-  server = imapkit({ plugins: ['IDLE'] });
+  // An IMAP server in memory, with the extensions of Gmail that watch uses; its only account is
+  // testuser/testpass.
+  server = imapkit({ plugins: ['IDLE', 'ENABLE', 'CONDSTORE'] });
   client = new ImapFlow({
     host: '127.0.0.1',
     port: await server.start(0),
@@ -54,6 +55,64 @@ test('tells read mails from unread ones', async () => {
 
   expect((await mails.next()).value?.map(mail => mail.unread)).toEqual([false, true]);
   await mails.return();
+});
+
+test('yields a mail again when it is read or marked unread elsewhere', async () => {
+  const { uid } = deliver('one');
+  deliver('two');
+  const mails = watch(client, new AbortController().signal);
+  await mails.next();
+  const next = async () =>
+    ((await mails.next()).value ?? []).map(mail => [mail.subject, mail.unread]);
+
+  server.control.setFlags('INBOX', [uid], ['\\Seen'], 'add');
+  expect(await next()).toEqual([['one', false]]);
+  server.control.setFlags('INBOX', [uid], ['\\Seen'], 'remove');
+  expect(await next()).toEqual([['one', true]]);
+  await mails.return();
+});
+
+test('a change reported during a fetch comes with the next batch', async () => {
+  const change = { seq: 1, uid: 1, flags: new Set<string>() };
+  spyOn(client, 'fetch')
+    .mockImplementationOnce(async function* () {
+      yield await Promise.resolve(change);
+    })
+    .mockImplementationOnce(async function* () {
+      yield await Promise.resolve({ ...change, envelope: { subject: 'one' } });
+    });
+  const mails = watch(client, new AbortController().signal);
+
+  expect((await mails.next()).value).toEqual([]);
+  expect((await mails.next()).value?.map(mail => mail.subject)).toEqual(['one']);
+  await mails.return();
+});
+
+test('does not miss a mail reported after a newer change', async () => {
+  const mails = watch(client, new AbortController().signal);
+  await mails.next();
+  // As after a flag change that is newer than the mails still to be reported.
+  Object.assign(client.mailbox, { highestModseq: 1000n });
+  deliver('one');
+  await mails.next();
+  deliver('two');
+
+  expect((await mails.next()).value?.map(mail => mail.subject)).toContain('two');
+  await mails.return();
+});
+
+test('leaves no listener on the signal after a drop', async () => {
+  const { signal } = new AbortController();
+  const added = spyOn(signal, 'addEventListener');
+  const removed = spyOn(signal, 'removeEventListener');
+  const mails = watch(client, signal);
+  await mails.next();
+  const end = mails.next();
+  await server.stop();
+  await end.catch(String);
+
+  expect(added).toHaveBeenCalled();
+  expect(removed.mock.calls).toEqual(added.mock.calls);
 });
 
 test('after a reconnect yields only what arrived since', async () => {

@@ -6,8 +6,8 @@ import type { rpc } from '../rpc';
 import { watch } from './watch';
 
 /**
- * Sends the inbox to the window, then each new mail; after a drop signs in again and goes on.
- * Stores the account once the server has accepted it, unless it is `stored` already.
+ * Sends the inbox to the window, then each new or changed mail; after a drop signs in again and
+ * goes on. Stores the account once the server has accepted it, unless it is `stored` already.
  */
 export const streamMails = async (
   account: Account,
@@ -34,7 +34,8 @@ export const streamMails = async (
         // Connected: clears the error of the last drop.
         send.mailError('');
         send.mails(mails);
-        lastKnownUid = mails.at(-1)?.uid ?? lastKnownUid;
+        // A changed mail may be older than the newest.
+        lastKnownUid = Math.max(lastKnownUid, mails.at(-1)?.uid ?? 0);
       }
     } catch (error) {
       // Stopped by a newer connect, not a failure.

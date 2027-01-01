@@ -5,7 +5,7 @@ import { Directive } from '@angular/core';
   selector: 'a[rNavItem]',
   host: {
     class:
-      'flex h-8 items-center gap-2 rounded-xl fill-none stroke-current stroke-2 pr-3 pl-2.5 whitespace-nowrap [stroke-linecap:round] [stroke-linejoin:round] hover:bg-muted active:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium [&>svg]:size-4',
+      'flex h-8 items-center gap-2.5 rounded-xl fill-none stroke-current stroke-[1.8] pr-3 pl-2.5 whitespace-nowrap [stroke-linecap:round] [stroke-linejoin:round] hover:bg-muted active:bg-muted aria-[current=page]:bg-muted aria-[current=page]:font-medium [&>svg]:size-5',
   },
 })
 export class NavItem {}
